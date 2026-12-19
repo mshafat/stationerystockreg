@@ -1,0 +1,1513 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>প্রো-স্টক ৬.১১ | অ্যালফাবেটিক স্টক রেজিস্টার</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/dropbox@10.46.0/dist/Dropbox-sdk.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Ananta:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Ananta', sans-serif; }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* ===== মোবাইল রেসপন্সিভ ===== */
+        @media (max-width: 768px) {
+            #stock-table-body tr {
+                display: block;
+                margin-bottom: 12px;
+                border: 1px solid #e2e8f0;
+                border-radius: 12px;
+                padding: 12px;
+                background: #fff;
+                box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            }
+            #stock-table-body td {
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+                padding: 6px 0;
+                border: none;
+                text-align: right;
+            }
+            #stock-table-body td::before {
+                content: attr(data-label);
+                font-weight: 700;
+                color: #64748b;
+                font-size: 11px;
+                text-align: left;
+                flex-shrink: 0;
+                margin-right: 8px;
+            }
+            #stock-table-body td:first-child {
+                font-size: 14px;
+                border-bottom: 1px solid #f1f5f9;
+                padding-bottom: 8px;
+                margin-bottom: 4px;
+            }
+            #stock-table-body td:first-child::before { display: none; }
+            #stock-table-body td:first-child { justify-content: flex-start; text-align: left; }
+            #stock-table-body td:last-child { justify-content: flex-end; gap: 8px; }
+            #stock-table-body td:last-child::before { display: none; }
+            #stock-table-body td:last-child button {
+                padding: 6px 14px;
+                border-radius: 8px;
+                background: #f1f5f9;
+                font-size: 12px;
+            }
+            .mobile-nav { display: flex !important; }
+            aside { display: none !important; }
+            .main-wrap { padding-bottom: 80px; }
+            header h2 { font-size: 11px; }
+            .header-actions { flex-wrap: wrap; gap: 4px; }
+            .header-actions button { font-size: 10px; padding: 4px 8px; }
+        }
+        @media (min-width: 769px) {
+            .mobile-nav { display: none !important; }
+        }
+
+        @media print {
+            @page {
+                size: A4 portrait;
+                margin: 6mm;
+            }
+            html, body {
+                height: 100%;
+                background: #ffffff !important;
+                overflow: hidden !important;
+            }
+            body * { visibility: hidden; }
+
+            body.print-requisition-mode #print-window-area,
+            body.print-requisition-mode #print-window-area * {
+                visibility: visible;
+            }
+            body.print-requisition-mode #print-window-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100vw;
+                height: 100vh;
+                padding: 4mm !important;
+                margin: 0 !important;
+                box-sizing: border-box;
+                background-color: #ffffff !important;
+                display: flex !important;
+                flex-direction: column !important;
+                justify-content: space-between !important;
+            }
+
+            body.print-register-mode #print-register-area,
+            body.print-register-mode #print-register-area * {
+                visibility: visible;
+            }
+            body.print-register-mode #print-register-area {
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100vw;
+                height: 100vh;
+                padding: 4mm !important;
+                margin: 0 !important;
+                box-sizing: border-box;
+                background-color: #ffffff !important;
+                display: block !important;
+            }
+
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
+
+    <!-- ===== বাম পাশের সাইডবার (ডেস্কটপ) ===== -->
+    <aside class="w-64 bg-slate-900 text-slate-200 hidden md:flex flex-col justify-between p-5 shadow-2xl shrink-0 no-print">
+        <div class="space-y-6">
+            <div class="flex items-center space-x-3 px-2 py-3 border-b border-slate-800">
+                <span class="text-2xl bg-blue-600 p-1.5 rounded-lg text-white shadow-md">🏢</span>
+                <div>
+                    <h1 class="text-base font-bold tracking-wide text-white leading-tight" id="sidebar-dept-name">লোডিং...</h1>
+                    <span class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">v6.11 Sync Engine</span>
+                </div>
+            </div>
+            <nav class="space-y-1">
+                <a href="#" class="flex items-center space-x-3 bg-blue-600 text-white px-4 py-3 rounded-xl text-sm font-semibold shadow-md shadow-blue-600/20 transition">
+                    <span>📊</span> <span data-i18n="dashboard">ড্যাশবোর্ড ওভারভিউ</span>
+                </a>
+                <button onclick="printStockRegister()" class="w-full flex items-center space-x-3 bg-emerald-700 hover:bg-emerald-600 text-white px-4 py-3 rounded-xl text-xs font-semibold shadow-md transition mt-2">
+                    <span>📋</span> <span data-i18n="stockRegister">মাসিক স্টক রেজিস্টার প্রিন্ট</span>
+                </button>
+                <p class="text-[10px] font-bold text-slate-500 uppercase px-4 pt-4 pb-2 tracking-wider" data-i18n="dataBackup">ডাটা ব্যাকআপ ও রিকভারি</p>
+                <div class="px-4 space-y-2">
+                    <button onclick="exportData()" class="w-full text-left text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition flex items-center gap-2">📥 <span data-i18n="exportBackup">ব্যাকআপ এক্সপোর্ট</span></button>
+                    <label class="w-full text-left text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition flex items-center gap-2 cursor-pointer">
+                        📤 <span data-i18n="importBackup">ব্যাকআপ ইমপোর্ট</span>
+                        <input type="file" id="import-file" class="hidden" onchange="importData(event)">
+                    </label>
+                </div>
+                <p class="text-[10px] font-bold text-slate-500 uppercase px-4 pt-4 pb-2 tracking-wider">☁️ DROPBOX SYNC</p>
+                <div class="px-4 space-y-2">
+                    <button onclick="dropboxConnect()" id="dbx-connect-btn" class="w-full text-left text-xs text-white bg-blue-600 hover:bg-blue-700 p-2 rounded-lg transition flex items-center gap-2 font-bold">🔗 <span data-i18n="connectDropbox">Dropbox সংযোগ</span></button>
+                    <button onclick="dropboxSyncUpload()" class="w-full text-left text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition flex items-center gap-2">☁️ <span data-i18n="syncUpload">Dropbox এ আপলোড</span></button>
+                    <button onclick="dropboxSyncDownload()" class="w-full text-left text-xs text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 p-2 rounded-lg transition flex items-center gap-2">☁️ <span data-i18n="syncDownload">Dropbox থেকে ডাউনলোড</span></button>
+                    <p id="dbx-status" class="text-[10px] text-slate-400 px-1">⚪ <span data-i18n="notConnected">সংযুক্ত নয়</span></p>
+                </div>
+            </nav>
+        </div>
+        <div class="bg-slate-800/60 border border-slate-700/50 p-3.5 rounded-xl text-xs text-center text-slate-400 shadow-inner" id="sidebar-staff-tag">
+            👤 <span data-i18n="loading">লোড হচ্ছে...</span>
+        </div>
+    </aside>
+
+    <!-- ===== মোবাইল নিচের নেভিগেশন ===== -->
+    <nav class="mobile-nav no-print hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-slate-200 border-t border-slate-700 z-40 px-2 py-2 justify-around items-center shadow-2xl">
+        <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-[10px] text-blue-400">
+            <span class="text-lg">📊</span><span data-i18n="home">হোম</span>
+        </button>
+        <button onclick="printStockRegister()" class="flex flex-col items-center gap-0.5 text-[10px] text-emerald-400">
+            <span class="text-lg">📋</span><span data-i18n="register">রেজিস্টার</span>
+        </button>
+        <button onclick="toggleMobileMenu()" class="flex flex-col items-center gap-0.5 text-[10px] text-amber-400">
+            <span class="text-lg">☰</span><span data-i18n="menu">মেনু</span>
+        </button>
+        <button onclick="toggleLanguage()" class="flex flex-col items-center gap-0.5 text-[10px] text-purple-400">
+            <span class="text-lg">🌐</span><span id="mobile-lang-label">EN</span>
+        </button>
+    </nav>
+
+    <!-- ===== মোবাইল মেনু প্যানেল ===== -->
+    <div id="mobile-menu-panel" class="no-print hidden fixed inset-0 bg-slate-900/95 z-50 flex flex-col p-6 text-white overflow-y-auto">
+        <div class="flex justify-between items-center mb-6">
+            <h2 class="font-bold text-lg">☰ <span data-i18n="menu">মেনু</span></h2>
+            <button onclick="toggleMobileMenu()" class="text-3xl">&times;</button>
+        </div>
+        <div class="space-y-3">
+            <button onclick="exportData();toggleMobileMenu()" class="w-full text-left bg-slate-800 p-3 rounded-xl text-sm">📥 <span data-i18n="exportBackup">ব্যাকআপ এক্সপোর্ট</span></button>
+            <label class="w-full text-left bg-slate-800 p-3 rounded-xl text-sm flex items-center gap-2 cursor-pointer">
+                📤 <span data-i18n="importBackup">ব্যাকআপ ইমপোর্ট</span>
+                <input type="file" id="import-file-mobile" class="hidden" onchange="importData(event)">
+            </label>
+            <button onclick="dropboxConnect()" class="w-full text-left bg-blue-600 p-3 rounded-xl text-sm font-bold">🔗 <span data-i18n="connectDropbox">Dropbox সংযোগ</span></button>
+            <button onclick="dropboxSyncUpload();toggleMobileMenu()" class="w-full text-left bg-slate-800 p-3 rounded-xl text-sm">☁️ <span data-i18n="syncUpload">Dropbox এ আপলোড</span></button>
+            <button onclick="dropboxSyncDownload();toggleMobileMenu()" class="w-full text-left bg-slate-800 p-3 rounded-xl text-sm">☁️ <span data-i18n="syncDownload">Dropbox থেকে ডাউনলোড</span></button>
+            <button onclick="toggleLanguage();toggleMobileMenu()" class="w-full text-left bg-purple-700 p-3 rounded-xl text-sm font-bold">🌐 <span data-i18n="switchLang">ভাষা পরিবর্তন</span></button>
+            <button onclick="clearData();toggleMobileMenu()" class="w-full text-left bg-rose-700 p-3 rounded-xl text-sm">🔄 <span data-i18n="reset">রিসেট</span></button>
+        </div>
+    </div>
+
+    <!-- ===== মেইন কন্টেন্ট ===== -->
+    <div class="flex-1 flex flex-col overflow-y-auto no-print main-wrap">
+        <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 md:px-6 shrink-0 sticky top-0 z-10 shadow-sm">
+            <h2 class="text-sm md:text-base font-bold text-slate-800 flex items-center gap-2">
+                🏢 <span data-i18n="appTitle">দাপ্তরিক ইনভেন্টরি, লাইভ রিকুইজিশন ও লাইফসাইকেল পোর্টাল</span>
+            </h2>
+            <div class="flex items-center space-x-2 header-actions">
+                <button onclick="toggleLanguage()" class="text-xs bg-purple-100 hover:bg-purple-200 text-purple-800 font-bold px-2.5 py-1.5 rounded-lg transition border border-purple-200">🌐 <span id="lang-toggle-label">EN</span></button>
+                <button onclick="printStockRegister()" class="text-xs bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-2.5 py-1.5 rounded-lg transition shadow-sm hidden md:flex items-center gap-1">📋 <span data-i18n="registerPdf">স্টক রেজিস্টার</span></button>
+                <button onclick="clearData()" class="text-xs text-rose-500 hover:text-rose-700 font-semibold transition bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-lg border border-rose-100">🔄 <span data-i18n="reset">রিসেট</span></button>
+                <span id="live-date" class="text-xs text-slate-600 bg-slate-100 px-2.5 py-1.5 rounded-lg font-bold border border-slate-200/60 hidden md:inline"></span>
+            </div>
+        </header>
+
+        <main class="p-4 md:p-6 space-y-4 md:space-y-6 max-w-7xl w-full mx-auto">
+
+            <div id="alert-zone" class="hidden bg-amber-50 border border-amber-200/80 text-amber-900 p-4 rounded-xl flex items-start gap-3 shadow-sm">
+                <span class="text-xl mt-0.5">⚠️</span>
+                <div>
+                    <h4 class="font-bold text-sm" data-i18n="stockNotice">স্টক নোটিশ</h4>
+                    <p class="text-xs text-amber-700 mt-0.5" data-i18n="stockNoticeDesc">কম স্টক থাকা অতিপ্রয়োজনীয় আইটেমগুলো তালিকার উপরের দিকে নিয়ে আসা হয়েছে।</p>
+                </div>
+            </div>
+
+            <!-- অপারেশন প্যানেল -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                <!-- নতুন আইটেম -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
+                        <h3 id="form-title" class="font-bold text-slate-800 text-sm" data-i18n="addNewItem">✨ নতুন স্টেশনারি আইটেম মাস্টার লিস্টে যুক্ত করুন</h3>
+                        <button id="cancel-edit-btn" onclick="resetFormState()" class="hidden text-[11px] bg-slate-100 text-slate-600 px-2 py-1 rounded" data-i18n="cancel">বাতিল</button>
+                    </div>
+                    <form id="new-item-form" class="space-y-3" onsubmit="saveItem(event)">
+                        <input type="hidden" id="edit-item-id" value="">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="itemName">আইটেমের নাম</label>
+                            <input type="text" id="new-name" data-i18n-placeholder="itemNamePlaceholder" placeholder="উদা: ডাবল এ ফোর পেপার" class="w-full text-sm rounded-lg border border-slate-200 p-2 bg-slate-50/50" required>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="currentStock">বর্তমান মজুদ</label>
+                                <input type="number" id="new-current" min="0" value="0" class="w-full text-sm rounded-lg border border-slate-200 p-2 bg-slate-50/50" required>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="criticalLimit">ক্রিটিক্যাল সীমা</label>
+                                <input type="number" id="new-alert" min="0" value="5" class="w-full text-sm rounded-lg border border-slate-200 p-2 bg-slate-50/50" required>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="timelineLabel">কত দিনের মধ্যে প্রয়োজন?</label>
+                            <select id="new-timeline" class="w-full text-sm rounded-lg border border-slate-200 p-2 bg-slate-50/50 font-semibold">
+                                <option value="জরুরী" data-i18n="urgent">🚨 জরুরী</option>
+                                <option value="০২ দিন" selected data-i18n="twoDays">📅 ০২ দিনের মধ্যে</option>
+                                <option value="০৩ দিন" data-i18n="threeDays">📅 ০৩ দিনের মধ্যে</option>
+                                <option value="০৫ দিন" data-i18n="fiveDays">📅 ০৫ দিনের মধ্যে</option>
+                                <option value="০৭ দিন" data-i18n="sevenDays">📅 ০৭ দিনের মধ্যে</option>
+                            </select>
+                        </div>
+                        <button type="submit" id="submit-item-btn" class="w-full bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold py-2.5 px-4 rounded-lg mt-1 transition" data-i18n="saveMaster">মাস্টার লিস্টে সেভ করুন</button>
+                    </form>
+                </div>
+
+                <!-- স্টক ইন -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                        <span class="text-emerald-500 text-lg">📥</span>
+                        <h3 class="font-bold text-slate-800 text-sm" data-i18n="stockInTitle">সাধারণ স্টক ইন</h3>
+                    </div>
+                    <form id="stock-in-form" class="space-y-3.5" onsubmit="processStockIn(event)">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="selectItem">আইটেম নির্বাচন করুন</label>
+                            <select id="in-item" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50/50" required></select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="quantity">পরিমাণ (সংখ্যা)</label>
+                            <input type="number" id="in-qty" min="1" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50/50" required>
+                        </div>
+                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition" data-i18n="confirmStockIn">স্টক ইন কনফার্ম করুন</button>
+                    </form>
+                </div>
+
+                <!-- স্টক আউট -->
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
+                    <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                        <span class="text-rose-500 text-lg">📤</span>
+                        <h3 class="font-bold text-slate-800 text-sm" data-i18n="stockOutTitle">স্টক আউট (বিতরণ)</h3>
+                    </div>
+                    <form id="stock-out-form" class="space-y-3" onsubmit="processStockOut(event)">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="selectItem">আইটেম নির্বাচন করুন</label>
+                            <select id="out-item" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50/50" required></select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div class="col-span-1">
+                                <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="quantityShort">পরিমাণ</label>
+                                <input type="number" id="out-qty" min="1" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50/50" required>
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="receiver">গ্রহণকারী শাখা/কর্মী</label>
+                                <input type="text" id="out-staff" data-i18n-placeholder="receiverPlaceholder" placeholder="উদা: আইটি বিভাগ" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50/50" required>
+                            </div>
+                        </div>
+                        <button type="submit" class="w-full bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold py-2.5 px-4 rounded-lg transition" data-i18n="confirmStockOut">খরচ এন্ট্রি সম্পন্ন করুন</button>
+                    </form>
+                </div>
+            </section>
+
+            <!-- প্রোফাইল সেটিংস -->
+            <section class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
+                <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
+                    <span class="text-slate-600 text-lg">⚙️</span>
+                    <h3 class="font-bold text-slate-800 text-sm" data-i18n="settingsTitle">সেটিংস ও প্রোফাইল কনফিগারেশন</h3>
+                </div>
+                <form id="settings-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" onsubmit="saveSettings(event)">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="staffName">চাহিদা প্রদানকারীর নাম</label>
+                        <input type="text" id="set-staff-name" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="designation">পদবী</label>
+                        <input type="text" id="set-staff-designation" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="deptName">আপনার বিভাগের নাম</label>
+                        <input type="text" id="set-dept-name" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50" required>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 mb-1" data-i18n="targetDept">অনুমোদনকারী দপ্তর</label>
+                        <input type="text" id="set-target-dept" class="w-full text-sm rounded-lg border border-slate-200 p-2.5 bg-slate-50" required>
+                    </div>
+                    <div class="sm:col-span-2 lg:col-span-4 text-right">
+                        <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-2 px-5 rounded-lg transition shadow-sm" data-i18n="saveSettings">প্রোফাইল সেটিংস সেভ করুন</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- রেজিস্টার ও ড্রাফট -->
+            <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 lg:col-span-2 overflow-hidden">
+                    <div class="p-4 border-b border-slate-100 font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50/50 flex-wrap gap-2">
+                        <span data-i18n="liveRegister">📊 লাইভ ইনভেন্টরি মাস্টার রেজিস্টার</span>
+                        <span class="text-[11px] text-indigo-600 font-semibold" data-i18n="inlineHint">💡 সরাসরি টেবিলে চাহিদা ইনপুট দিন</span>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs">
+                            <thead>
+                                <tr class="bg-slate-100/80 border-b border-slate-200 text-slate-600 font-bold uppercase">
+                                    <th class="py-3 px-4" data-i18n="itemCol">আইটেম বিবরণ</th>
+                                    <th class="py-3 px-4 text-center" data-i18n="stockCol">বর্তমান মজুদ</th>
+                                    <th class="py-3 px-4 text-center w-32" data-i18n="reqCol">চাহিদা সংখ্যা</th>
+                                    <th class="py-3 px-4 text-center" data-i18n="timelineCol">টাইমলাইন</th>
+                                    <th class="py-3 px-4 text-center" data-i18n="statusCol">স্ট্যাটাস</th>
+                                    <th class="py-3 px-4 text-center" data-i18n="actionCol">অ্যাকশন</th>
+                                </tr>
+                            </thead>
+                            <tbody id="stock-table-body" class="divide-y divide-slate-100 text-slate-700"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200 flex flex-col justify-between">
+                    <div>
+                        <div class="font-bold text-slate-800 text-sm mb-3 border-b pb-2 flex justify-between">
+                            <span data-i18n="draftBuilder">📝 নতুন চাহিদাপত্র বিল্ডার (ড্রাফট)</span>
+                        </div>
+                        <ul id="draft-requisition-list" class="space-y-2 mb-4 max-h-64 overflow-y-auto"></ul>
+                        <div class="space-y-2">
+                            <button onclick="previewDraftRequisition()" class="w-full bg-slate-700 hover:bg-slate-800 text-white text-xs font-bold py-2.5 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition">
+                                <span>👀</span> <span data-i18n="previewDraft">ড্রাফট ফরম-ক প্রিন্ট প্রিভিউ</span>
+                            </button>
+                            <button onclick="submitNewRequisition()" class="w-full bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-3 px-4 rounded-xl flex items-center justify-center gap-2 shadow-md transition">
+                                <span>🚀</span> <span data-i18n="submitRequisition">চাহিদাপত্র সাবমিট করুন</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- পেন্ডিং ও ইতিহাস -->
+            <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-100 font-bold text-amber-800 text-sm bg-amber-50/50 flex justify-between items-center">
+                        <span data-i18n="pendingTitle">⏳ পেন্ডিং ফর কালেকশন</span>
+                        <span class="text-[11px] bg-amber-100 px-2 py-0.5 rounded border border-amber-200 text-amber-900 font-bold" data-i18n="pendingBadge">সংগ্রহ বাকী</span>
+                    </div>
+                    <div class="p-4 space-y-3 max-h-96 overflow-y-auto flex-1" id="pending-collection-container"></div>
+                </div>
+
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
+                    <div class="p-4 border-b border-slate-100 font-bold text-emerald-800 text-sm bg-emerald-50/50 flex justify-between items-center">
+                        <span data-i18n="historyTitle">📜 আর্কাইভড রিকুইজিশন হিস্টোরি</span>
+                        <span class="text-[11px] bg-emerald-100 px-2 py-0.5 rounded border border-emerald-200 text-emerald-900 font-bold" data-i18n="historyBadge">সম্পন্ন</span>
+                    </div>
+                    <div class="p-4 space-y-3 max-h-96 overflow-y-auto flex-1" id="history-collection-container"></div>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <!-- ===== প্রোডাক্ট কালেকশন মোডাল ===== -->
+    <div id="collection-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
+        <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
+            <div class="bg-slate-900 p-4 text-white flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-sm" id="modal-req-title">মালামাল সংগ্রহ এন্ট্রি</h3>
+                    <p class="text-[11px] text-slate-400 mt-0.5" data-i18n="modalDesc">চাহিদার বিপরীতে প্রাপ্ত সংখ্যা ইনপুট দিন</p>
+                </div>
+                <button onclick="closeCollectionModal()" class="text-slate-400 hover:text-white text-xl font-bold">&times;</button>
+            </div>
+            <div class="p-4 overflow-y-auto flex-1 space-y-4" id="modal-items-body"></div>
+            <div class="bg-slate-50 p-4 border-t border-slate-100 flex justify-end gap-2">
+                <button onclick="closeCollectionModal()" class="px-4 py-2 bg-slate-200 hover:bg-slate-300 text-slate-700 font-bold rounded-lg text-xs" data-i18n="cancel">বাতিল</button>
+                <button onclick="finalizeCollectionWorkflow()" class="px-5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-lg text-xs shadow-sm" data-i18n="finalizeCollection">সংগ্রহ সম্পন্ন ও স্টক ইন করুন</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== প্রিন্ট ফরম-ক (অপরিবর্তিত) ===== -->
+    <div id="print-window-area" class="hidden text-black font-serif text-[11px] leading-tight bg-white">
+
+        <!-- =================১ম অনুলিপি: জিএস দপ্তরের কপি================= -->
+        <div class="w-full flex flex-col justify-between flex-1 pb-1 bg-white">
+            <div>
+                <div class="flex justify-between items-start mb-0.5">
+                    <span class="border border-black px-1.5 py-0.5 font-bold text-[10px] bg-white">জিএস দপ্তরের কপি</span>
+                    <div class="text-right">
+                        <div class="border border-black px-2 py-0.5 text-center font-bold text-[11px] bg-white">
+                            ফরম-ক
+                            <span class="block text-[9px] font-normal font-sans">(আপ্যায়ন+স্টেশনারি+কম্পিউটার এক্সেসরিজ+সাধারণ মেরামত)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="font-bold text-[13px]">بسم الله الرحمن الرحيم</div>
+                    <div class="font-bold text-[15px]">আহমদীয়া মুসলিম জামা'ত, বাংলাদেশ</div>
+                    <div class="text-[10px]">৪ নং বকশীবাজার রোড, ঢাকা-১২১১</div>
+                    <div class="font-bold text-[12px] my-0.5 inline-block border-b border-black">চাহিদা পত্র ফরম</div>
+                </div>
+
+                <div class="border border-black my-1 flex justify-between items-center px-3 py-1 text-[11px] font-bold bg-white">
+                    <div class="w-1/2">
+                        দপ্তর/বিভাগ: <span id="print-dept-1" class="font-normal border-b border-dotted border-black px-2"></span>
+                    </div>
+                    <div class="w-1/2 text-right">
+                        আবেদনের তারিখ: <span id="print-date-1" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span>
+                    </div>
+                </div>
+
+                <div class="text-center font-bold text-[12px] my-0.5">
+                    প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-
+                </div>
+
+                <table class="w-full border-collapse border border-black text-[10px] mb-1 bg-white">
+                    <thead>
+                        <tr class="bg-white text-center font-bold">
+                            <th class="border border-black py-0.5 w-8">ক্র: নং:</th>
+                            <th class="border border-black py-0.5 text-left px-2">পণ্য/ দ্রব্যের নাম</th>
+                            <th class="border border-black py-0.5 w-20">বর্তমান মজুত</th>
+                            <th class="border border-black py-0.5 w-20">চাহিদার সংখ্যা</th>
+                            <th class="border border-black py-0.5 w-24">কত দিনের মধ্যে</th>
+                            <th class="border border-black py-0.5 w-32">পণ্য বুঝে পেলাম, স্বাক্ষর</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-rows-1" class="bg-white"></tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 text-center text-[10px] mt-1 bg-white">
+                <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
+                    <div class="text-left leading-tight">
+                        <p class="font-bold">নাম:- <span id="print-staff-1" class="font-normal"></span></p>
+                        <p class="font-bold">পদবী:- <span id="print-desig-1" class="font-normal"></span></p>
+                    </div>
+                    <div class="mt-auto border-t border-dotted border-black pt-0.5">
+                        <p class="font-bold">স্বাক্ষর: চাহিদা প্রদানকারীর</p>
+                    </div>
+                </div>
+                <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
+                    <div class="mt-auto border-t border-dotted border-black pt-0.5">
+                        <p class="font-bold">বিভাগীয় প্রধান/সংশ্লিষ্ট সেক্রেটারির স্বাক্ষর</p>
+                    </div>
+                </div>
+                <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
+                    <p class="text-[9px] leading-tight border-b border-black pb-0.5">
+                        চাহিদার প্রেক্ষিতে বর্নীত দ্রব্যাদি বর্তমান স্টক থেকে সরবরাহ করা হউক।
+                    </p>
+                    <div class="border-t border-dotted border-black pt-0.5">
+                        <p class="font-bold">জেনারেল সেক্রেটারির স্বাক্ষর ও সিল</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="w-full my-2 flex items-center justify-center shrink-0 bg-white">
+            <div class="w-full border-b-2 border-dashed border-black relative">
+                <span class="absolute right-2 -top-2.5 bg-white px-1 text-[9px] font-mono border border-black rounded">✂ কাটুন</span>
+            </div>
+        </div>
+
+        <!-- =================২য় অনুলিপি: সংশ্লিষ্ট দপ্তরের কপি================= -->
+        <div class="w-full flex flex-col justify-between flex-1 pt-1 bg-white">
+            <div>
+                <div class="flex justify-between items-start mb-0.5">
+                    <span class="border border-black px-1.5 py-0.5 font-bold text-[10px] bg-white">সংশ্লিষ্ট দপ্তরের কপি</span>
+                    <div class="text-right">
+                        <div class="border border-black px-2 py-0.5 text-center font-bold text-[11px] bg-white">
+                            ফরম-ক
+                            <span class="block text-[9px] font-normal font-sans">(আপ্যায়ন+স্টেশনারি+কম্পিউটার এক্সেসরিজ+সাধারণ মেরামত)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="text-center">
+                    <div class="font-bold text-[13px]">بسم الله الرحمن الرحيم</div>
+                    <div class="font-bold text-[15px]">আহমদীয়া মুসলিম জামা'ত, বাংলাদেশ</div>
+                    <div class="text-[10px]">৪ নং বকশীবাজার রোড, ঢাকা-১২১১</div>
+                    <div class="font-bold text-[12px] my-0.5 inline-block border-b border-black">চাহিদা পত্র ফরম</div>
+                </div>
+
+                <div class="border border-black my-1 flex justify-between items-center px-3 py-1 text-[11px] font-bold bg-white">
+                    <div class="w-1/2">
+                        দপ্তর/বিভাগ: <span id="print-dept-2" class="font-normal border-b border-dotted border-black px-2"></span>
+                    </div>
+                    <div class="w-1/2 text-right">
+                        আবেদনের তারিখ: <span id="print-date-2" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span>
+                    </div>
+                </div>
+
+                <div class="text-center font-bold text-[12px] my-0.5">
+                    প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-
+                </div>
+
+                <table class="w-full border-collapse border border-black text-[10px] mb-1 bg-white">
+                    <thead>
+                        <tr class="bg-white text-center font-bold">
+                            <th class="border border-black py-0.5 w-8">ক্র: নং:</th>
+                            <th class="border border-black py-0.5 text-left px-2">পণ্য/ দ্রব্যের নাম</th>
+                            <th class="border border-black py-0.5 w-20">বর্তমান মজুত</th>
+                            <th class="border border-black py-0.5 w-20">চাহিদার সংখ্যা</th>
+                            <th class="border border-black py-0.5 w-24">কত দিনের মধ্যে</th>
+                            <th class="border border-black py-0.5 w-32">পণ্য বুঝে পেলাম, স্বাক্ষর</th>
+                        </tr>
+                    </thead>
+                    <tbody id="print-rows-2" class="bg-white"></tbody>
+                </table>
+            </div>
+
+            <div class="grid grid-cols-2 gap-6 items-end text-[10px] mt-1 bg-white">
+                <div class="text-left leading-tight">
+                    <p class="border-t border-dotted border-black inline-block pt-0.5 w-48 font-bold">স্বাক্ষর: চাহিদা প্রদানকারীর</p>
+                    <p class="font-bold pt-1">নাম:- <span id="print-staff-2" class="font-normal"></span></p>
+                    <p class="font-bold">পদবী:- <span id="print-desig-2" class="font-normal"></span></p>
+                </div>
+                <div class="text-right">
+                    <div class="border border-black p-2 text-left text-[10px] space-y-1 bg-white">
+                        <p class="font-bold text-center border-b border-black pb-0.5">জিএস দপ্তরে গ্রহন</p>
+                        <p class="pt-0.5">গ্রহনকারীর স্বাক্ষর: ............................................</p>
+                        <p>তারিখ: ...../...../২০.....</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== মাসিক স্টক রেজিস্টার (অপরিবর্তিত) ===== -->
+    <div id="print-register-area" class="hidden text-black font-sans text-[11px] leading-tight bg-white">
+        <div class="text-center mb-2">
+            <h2 class="font-bold text-base text-slate-900">মালামাল ইস্যু ও ব্যবহার ট্র্যাকিং রেজিস্টার</h2>
+            <p class="text-xs font-semibold">দপ্তর/বিভাগ: <span id="reg-print-dept" class="border-b border-black font-bold"></span> | মাস: ...................................., ২০.... ইং</p>
+        </div>
+
+        <table class="w-full border-collapse border border-black text-[10px] bg-white">
+            <thead>
+                <tr class="bg-slate-100 text-center font-bold border-b border-black">
+                    <th class="border border-black py-1 px-1 w-6">ক্র:</th>
+                    <th class="border border-black py-1 px-2 text-left w-36">স্টেশনারি/আইটেমের নাম</th>
+                    <th class="border border-black py-1 px-1 w-12 text-center">শুরুর স্টক</th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ১<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ২<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৩<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৪<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৫<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৬<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৭<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৮<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ৯<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-0.5 w-14">ইস্যু ১০<br><span class="text-[8px] font-normal">(সংখ্যা/স্বাক্ষর)</span></th>
+                    <th class="border border-black py-1 px-1 w-12 text-center">অবশিষ্ট স্টক</th>
+                </tr>
+            </thead>
+            <tbody id="register-rows" class="bg-white"></tbody>
+        </table>
+
+        <div class="flex justify-between items-center mt-6 text-[10px]">
+            <div>
+                <p>রেজিস্টার প্রস্তুতকারীর স্বাক্ষর: ........................................</p>
+                <p class="mt-1">তারিখ: ..... / ..... / ২০....</p>
+            </div>
+            <div>
+                <p>মাস শেষে যাচাইকারীর স্বাক্ষর: ........................................</p>
+                <p class="mt-1">তারিখ: ..... / ..... / ২০....</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===== JAVASCRIPT ENGINE ===== -->
+    <script>
+        /* =====================================================
+           v6.11 — ডাটা লেয়ার, i18n, Dropbox Sync
+           PDF রিপোর্ট ফাংশন (printStockRegister, previewDraftRequisition,
+           printFormalRequisition, renderPrintLayout) অপরিবর্তিত
+           ===================================================== */
+
+        const DROPBOX_APP_KEY = 'ixrcrvus9zuqtep';
+        const DROPBOX_REDIRECT_URI = window.location.origin + window.location.pathname;
+
+        const defaultStock = [
+            { id: 1, name: "এ-ফোর পেপার (A4 Paper)", current: 2, alertLevel: 5, reqQty: 0, timeline: "০২ দিন" },
+            { id: 2, name: "অফিস কলম (Sign Pen)", current: 15, alertLevel: 5, reqQty: 0, timeline: "জরুরী" },
+            { id: 3, name: "নোটপ্যাড (Official Notepad)", current: 1, alertLevel: 4, reqQty: 0, timeline: "০৩ দিন" }
+        ];
+        const defaultSettings = { staffName: "মোহাম্মদ আলী", designation: "সহকারী পরিচালক", deptName: "সাধারণ শাখা", targetDept: "জিএস" };
+
+        /* ---------- i18n ---------- */
+        const i18n = {
+            bn: {
+                dashboard: "ড্যাশবোর্ড ওভারভিউ", stockRegister: "মাসিক স্টক রেজিস্টার প্রিন্ট",
+                dataBackup: "ডাটা ব্যাকআপ ও রিকভারি", exportBackup: "ব্যাকআপ এক্সপোর্ট",
+                importBackup: "ব্যাকআপ ইমপোর্ট", connectDropbox: "Dropbox সংযোগ",
+                syncUpload: "Dropbox এ আপলোড", syncDownload: "Dropbox থেকে ডাউনলোড",
+                notConnected: "সংযুক্ত নয়", loading: "লোড হচ্ছে...", home: "হোম",
+                register: "রেজিস্টার", menu: "মেনু", switchLang: "ভাষা পরিবর্তন",
+                reset: "রিসেট", appTitle: "দাপ্তরিক ইনভেন্টরি, লাইভ রিকুইজিশন ও লাইফসাইকেল পোর্টাল",
+                registerPdf: "স্টক রেজিস্টার", stockNotice: "স্টক নোটিশ",
+                stockNoticeDesc: "কম স্টক থাকা অতিপ্রয়োজনীয় আইটেমগুলো তালিকার উপরের দিকে নিয়ে আসা হয়েছে।",
+                addNewItem: "✨ নতুন স্টেশনারি আইটেম মাস্টার লিস্টে যুক্ত করুন", cancel: "বাতিল",
+                itemName: "আইটেমের নাম", itemNamePlaceholder: "উদা: ডাবল এ ফোর পেপার",
+                currentStock: "বর্তমান মজুদ", criticalLimit: "ক্রিটিক্যাল সীমা",
+                timelineLabel: "কত দিনের মধ্যে প্রয়োজন?", urgent: "🚨 জরুরী",
+                twoDays: "📅 ০২ দিনের মধ্যে", threeDays: "📅 ০৩ দিনের মধ্যে",
+                fiveDays: "📅 ০৫ দিনের মধ্যে", sevenDays: "📅 ০৭ দিনের মধ্যে",
+                saveMaster: "মাস্টার লিস্টে সেভ করুন", stockInTitle: "সাধারণ স্টক ইন",
+                selectItem: "আইটেম নির্বাচন করুন", quantity: "পরিমাণ (সংখ্যা)",
+                confirmStockIn: "স্টক ইন কনফার্ম করুন", stockOutTitle: "স্টক আউট (বিতরণ)",
+                quantityShort: "পরিমাণ", receiver: "গ্রহণকারী শাখা/কর্মী",
+                receiverPlaceholder: "উদা: আইটি বিভাগ", confirmStockOut: "খরচ এন্ট্রি সম্পন্ন করুন",
+                settingsTitle: "সেটিংস ও প্রোফাইল কনফিগারেশন", staffName: "চাহিদা প্রদানকারীর নাম",
+                designation: "পদবী", deptName: "আপনার বিভাগের নাম",
+                targetDept: "অনুমোদনকারী দপ্তর", saveSettings: "প্রোফাইল সেটিংস সেভ করুন",
+                liveRegister: "📊 লাইভ ইনভেন্টরি মাস্টার রেজিস্টার",
+                inlineHint: "💡 সরাসরি টেবিলে চাহিদা ইনপুট দিন", itemCol: "আইটেম বিবরণ",
+                stockCol: "বর্তমান মজুদ", reqCol: "চাহিদা সংখ্যা", timelineCol: "টাইমলাইন",
+                statusCol: "স্ট্যাটাস", actionCol: "অ্যাকশন", draftBuilder: "📝 নতুন চাহিদাপত্র বিল্ডার (ড্রাফট)",
+                previewDraft: "ড্রাফট ফরম-ক প্রিন্ট প্রিভিউ", submitRequisition: "চাহিদাপত্র সাবমিট করুন",
+                pendingTitle: "⏳ পেন্ডিং ফর কালেকশন", pendingBadge: "সংগ্রহ বাকী",
+                historyTitle: "📜 আর্কাইভড রিকুইজিশন হিস্টোরি", historyBadge: "সম্পন্ন",
+                modalDesc: "চাহিদার বিপরীতে প্রাপ্ত সংখ্যা ইনপুট দিন",
+                finalizeCollection: "সংগ্রহ সম্পন্ন ও স্টক ইন করুন",
+                lowStock: "কম মজুদ", sufficient: "পর্যাপ্ত", edit: "এডিট", delete: "ডিলিট",
+                draftEmpty: "কোনো আইটেম ড্রাফটে নেই।", pendingEmpty: "বর্তমানে কোনো পেন্ডিং চাহিদাপত্র নেই।",
+                historyEmpty: "আর্কাইভে কোনো রেকর্ড নেই।", stockUnit: "টি"
+            },
+            en: {
+                dashboard: "Dashboard Overview", stockRegister: "Print Monthly Stock Register",
+                dataBackup: "Data Backup & Recovery", exportBackup: "Export Backup",
+                importBackup: "Import Backup", connectDropbox: "Connect Dropbox",
+                syncUpload: "Upload to Dropbox", syncDownload: "Download from Dropbox",
+                notConnected: "Not connected", loading: "Loading...", home: "Home",
+                register: "Register", menu: "Menu", switchLang: "Switch Language",
+                reset: "Reset", appTitle: "Official Inventory, Live Requisition & Lifecycle Portal",
+                registerPdf: "Stock Register", stockNotice: "Stock Notice",
+                stockNoticeDesc: "Critical low-stock items have been moved to the top of the list.",
+                addNewItem: "✨ Add New Stationery Item to Master List", cancel: "Cancel",
+                itemName: "Item Name", itemNamePlaceholder: "e.g. Double A Four Paper",
+                currentStock: "Current Stock", criticalLimit: "Critical Limit",
+                timelineLabel: "Required Within?", urgent: "🚨 Urgent",
+                twoDays: "📅 Within 02 Days", threeDays: "📅 Within 03 Days",
+                fiveDays: "📅 Within 05 Days", sevenDays: "📅 Within 07 Days",
+                saveMaster: "Save to Master List", stockInTitle: "General Stock In",
+                selectItem: "Select Item", quantity: "Quantity (Number)",
+                confirmStockIn: "Confirm Stock In", stockOutTitle: "Stock Out (Distribution)",
+                quantityShort: "Qty", receiver: "Receiver Branch/Staff",
+                receiverPlaceholder: "e.g. IT Department", confirmStockOut: "Complete Expense Entry",
+                settingsTitle: "Settings & Profile Configuration", staffName: "Requester Name",
+                designation: "Designation", deptName: "Your Department Name",
+                targetDept: "Approving Department", saveSettings: "Save Profile Settings",
+                liveRegister: "📊 Live Inventory Master Register",
+                inlineHint: "💡 Enter requisition directly in the table", itemCol: "Item Details",
+                stockCol: "Current Stock", reqCol: "Requisition Qty", timelineCol: "Timeline",
+                statusCol: "Status", actionCol: "Action", draftBuilder: "📝 New Requisition Builder (Draft)",
+                previewDraft: "Preview Draft Form-K Print", submitRequisition: "Submit Requisition",
+                pendingTitle: "⏳ Pending for Collection", pendingBadge: "Collection Due",
+                historyTitle: "📜 Archived Requisition History", historyBadge: "Completed",
+                modalDesc: "Enter received quantity against requisition",
+                finalizeCollection: "Finalize Collection & Stock In",
+                lowStock: "Low Stock", sufficient: "Sufficient", edit: "Edit", delete: "Delete",
+                draftEmpty: "No items in draft.", pendingEmpty: "No pending requisitions at present.",
+                historyEmpty: "No records in archive.", stockUnit: "pcs"
+            }
+        };
+
+        let currentLang = localStorage.getItem('pro_stock_v6_lang') || 'bn';
+        function t(key) { return (i18n[currentLang] && i18n[currentLang][key]) || key; }
+
+        function applyLanguage() {
+            document.querySelectorAll('[data-i18n]').forEach(el => {
+                const key = el.getAttribute('data-i18n');
+                if (key) el.textContent = t(key);
+            });
+            document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+                const key = el.getAttribute('data-i18n-placeholder');
+                if (key) el.placeholder = t(key);
+            });
+            // টগল বাটনের লেবেল
+            const toggleLabels = ['lang-toggle-label', 'mobile-lang-label'];
+            toggleLabels.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = currentLang === 'bn' ? 'EN' : 'বাং';
+            });
+            // form title (edit mode) পুনরায় সেট
+            const formTitle = document.getElementById('form-title');
+            if (formTitle && !document.getElementById('edit-item-id').value) {
+                formTitle.textContent = t('addNewItem');
+            }
+            document.documentElement.lang = currentLang === 'bn' ? 'bn' : 'en';
+        }
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'bn' ? 'en' : 'bn';
+            localStorage.setItem('pro_stock_v6_lang', currentLang);
+            applyLanguage();
+            renderUI();
+        }
+
+        /* ---------- ডাটা লোড (পুরোনো ফরম্যাটের সাথে সামঞ্জস্যপূর্ণ) ---------- */
+        function recoverData() {
+            let loadedInventory = localStorage.getItem('pro_stock_v6_data')
+                || localStorage.getItem('pro_stock_v5.9.3_data')
+                || localStorage.getItem('pro_stock_data');
+            let loadedSettings = localStorage.getItem('pro_stock_v6_settings')
+                || localStorage.getItem('pro_stock_v5.9.3_settings')
+                || localStorage.getItem('pro_stock_settings');
+            let loadedPending = localStorage.getItem('pro_stock_v6_pending');
+            let loadedHistory = localStorage.getItem('pro_stock_v6_history');
+            let loadedTransactions = localStorage.getItem('pro_stock_v6_transactions');
+
+            let inventory = loadedInventory ? JSON.parse(loadedInventory) : defaultStock;
+            // পুরোনো আইটেমে নতুন ফিল্ড ডিফল্ট মান
+            inventory = inventory.map(item => ({
+                ...item,
+                unit: item.unit || 'টি',
+                category: item.category || 'সাধারণ'
+            }));
+
+            return {
+                inventory,
+                settings: loadedSettings ? JSON.parse(loadedSettings) : defaultSettings,
+                pending: loadedPending ? JSON.parse(loadedPending) : [],
+                history: loadedHistory ? JSON.parse(loadedHistory) : [],
+                transactions: loadedTransactions ? JSON.parse(loadedTransactions) : []
+            };
+        }
+
+        const initialData = recoverData();
+        let inventory = initialData.inventory;
+        let settings = initialData.settings;
+        let pendingRequisitions = initialData.pending;
+        let historyRequisitions = initialData.history;
+        let transactions = initialData.transactions;
+        let activeModalReqId = null;
+
+        document.getElementById('live-date').innerText = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
+
+        /* ---------- ইউটিলিটি ---------- */
+        function convertToBanglaNumber(num) {
+            if (num === null || num === undefined) return '';
+            const banglaDigits = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
+            return num.toString().split('').map(digit => banglaDigits[digit] || digit).join('');
+        }
+
+        function escapeHtml(str) {
+            if (str === null || str === undefined) return '';
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function formatNum(n) {
+            return currentLang === 'bn' ? convertToBanglaNumber(n) : String(n);
+        }
+
+        function saveData() {
+            localStorage.setItem('pro_stock_v6_data', JSON.stringify(inventory));
+            localStorage.setItem('pro_stock_v6_settings', JSON.stringify(settings));
+            localStorage.setItem('pro_stock_v6_pending', JSON.stringify(pendingRequisitions));
+            localStorage.setItem('pro_stock_v6_history', JSON.stringify(historyRequisitions));
+            localStorage.setItem('pro_stock_v6_transactions', JSON.stringify(transactions));
+            renderUI();
+        }
+
+        function addTransaction(type, itemId, qty, staff, note) {
+            transactions.unshift({
+                id: 'TX-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+                type,
+                itemId,
+                qty,
+                staff: staff || '',
+                note: note || '',
+                date: new Date().toLocaleDateString('bn-BD'),
+                timestamp: Date.now()
+            });
+        }
+
+        /* ---------- রেন্ডার ---------- */
+        function renderUI() {
+            applyLanguage();
+            document.getElementById('sidebar-dept-name').innerText = settings.deptName || 'সাধারণ শাখা';
+            document.getElementById('sidebar-staff-tag').innerHTML =
+                `👤 ${escapeHtml(settings.staffName)} (${escapeHtml(settings.designation)})`;
+
+            document.getElementById('set-staff-name').value = settings.staffName.replace(/<\/?[^>]+(>|$)/g, "");
+            document.getElementById('set-staff-designation').value = settings.designation;
+            document.getElementById('set-dept-name').value = settings.deptName;
+            document.getElementById('set-target-dept').value = settings.targetDept;
+
+            renderStockTable();
+            renderDraftList();
+            renderPendingList();
+            renderHistoryList();
+            renderDropdowns();
+            updateDropboxStatusUI();
+        }
+
+        function renderStockTable() {
+            const tableBody = document.getElementById('stock-table-body');
+            tableBody.innerHTML = '';
+            let hasAlert = false;
+
+            inventory.forEach((item) => {
+                const isCritical = item.alertLevel > 0 && item.current <= item.alertLevel;
+                if (isCritical) hasAlert = true;
+
+                tableBody.innerHTML += `
+                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                        <td data-label="${escapeHtml(t('itemCol'))}" class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
+                        <td data-label="${escapeHtml(t('stockCol'))}" class="py-3 px-4 text-center font-bold ${isCritical ? 'text-rose-600' : 'text-slate-700'}">${formatNum(item.current)}${t('stockUnit')}</td>
+                        <td data-label="${escapeHtml(t('reqCol'))}" class="py-3 px-4 text-center">
+                            <input type="number" min="0" value="${item.reqQty || 0}" onchange="updateReqQty(${item.id}, this.value)" class="w-20 text-center text-xs font-bold border border-slate-300 rounded p-1 bg-amber-50 focus:bg-white focus:outline-blue-500">
+                        </td>
+                        <td data-label="${escapeHtml(t('timelineCol'))}" class="py-3 px-4 text-center">
+                            <select onchange="updateTimeline(${item.id}, this.value)" class="text-xs border border-slate-200 rounded p-1 font-semibold">
+                                <option value="জরুরী" ${item.timeline === 'জরুরী' ? 'selected' : ''}>🚨 ${t('urgent').replace('🚨 ', '')}</option>
+                                <option value="০২ দিন" ${item.timeline === '০২ দিন' ? 'selected' : ''}>📅 ০২</option>
+                                <option value="০৩ দিন" ${item.timeline === '০৩ দিন' ? 'selected' : ''}>📅 ০৩</option>
+                                <option value="০৫ দিন" ${item.timeline === '০৫ দিন' ? 'selected' : ''}>📅 ০৫</option>
+                                <option value="০৭ দিন" ${item.timeline === '০৭ দিন' ? 'selected' : ''}>📅 ০৭</option>
+                            </select>
+                        </td>
+                        <td data-label="${escapeHtml(t('statusCol'))}" class="py-3 px-4 text-center">
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isCritical ? 'bg-rose-100 text-rose-700' : 'bg-emerald-100 text-emerald-700'}">
+                                ${isCritical ? t('lowStock') : t('sufficient')}
+                            </span>
+                        </td>
+                        <td data-label="${escapeHtml(t('actionCol'))}" class="py-3 px-4 text-center space-x-1">
+                            <button onclick="editItem(${item.id})" class="text-blue-600 hover:text-blue-800 font-bold text-xs">${t('edit')}</button>
+                            <button onclick="deleteItem(${item.id})" class="text-rose-600 hover:text-rose-800 font-bold text-xs">${t('delete')}</button>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            const alertZone = document.getElementById('alert-zone');
+            if (hasAlert) alertZone.classList.remove('hidden'); else alertZone.classList.add('hidden');
+        }
+
+        function updateReqQty(id, qty) {
+            const item = inventory.find(i => i.id === id);
+            if (item) { item.reqQty = parseInt(qty) || 0; saveData(); }
+        }
+
+        function updateTimeline(id, val) {
+            const item = inventory.find(i => i.id === id);
+            if (item) { item.timeline = val; saveData(); }
+        }
+
+        function renderDraftList() {
+            const draftList = document.getElementById('draft-requisition-list');
+            draftList.innerHTML = '';
+            const draftItems = inventory.filter(i => i.reqQty > 0);
+
+            if (draftItems.length === 0) {
+                draftList.innerHTML = `<li class="text-xs text-slate-400 italic text-center py-4">${t('draftEmpty')}</li>`;
+                return;
+            }
+
+            draftItems.forEach(item => {
+                draftList.innerHTML += `
+                    <li class="bg-slate-50 p-2.5 rounded-lg border border-slate-200 text-xs flex justify-between items-center">
+                        <div>
+                            <span class="font-bold text-slate-700">${escapeHtml(item.name)}</span>
+                            <span class="block text-[10px] text-slate-500">${t('stockCol')}: ${formatNum(item.current)}${t('stockUnit')}</span>
+                        </div>
+                        <span class="bg-blue-100 text-blue-800 font-bold px-2 py-1 rounded text-xs">${formatNum(item.reqQty)}${t('stockUnit')}</span>
+                    </li>
+                `;
+            });
+        }
+
+        function saveSettings(e) {
+            e.preventDefault();
+            settings.staffName = document.getElementById('set-staff-name').value;
+            settings.designation = document.getElementById('set-staff-designation').value;
+            settings.deptName = document.getElementById('set-dept-name').value;
+            settings.targetDept = document.getElementById('set-target-dept').value;
+            saveData();
+            alert(currentLang === 'en' ? 'Settings saved!' : 'সেটিংস সেভ হয়েছে!');
+        }
+
+        function saveItem(e) {
+            e.preventDefault();
+            const editId = document.getElementById('edit-item-id').value;
+            const name = document.getElementById('new-name').value;
+            const current = parseInt(document.getElementById('new-current').value) || 0;
+            const alertLvl = parseInt(document.getElementById('new-alert').value) || 0;
+            const timeline = document.getElementById('new-timeline').value;
+
+            if (editId) {
+                const item = inventory.find(i => i.id == editId);
+                if (item) { item.name = name; item.current = current; item.alertLevel = alertLvl; item.timeline = timeline; }
+            } else {
+                inventory.push({ id: Date.now(), name: name, current: current, alertLevel: alertLvl, reqQty: 0, timeline: timeline });
+            }
+            resetFormState();
+            saveData();
+        }
+
+        function editItem(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+            document.getElementById('edit-item-id').value = item.id;
+            document.getElementById('new-name').value = item.name;
+            document.getElementById('new-current').value = item.current;
+            document.getElementById('new-alert').value = item.alertLevel;
+            document.getElementById('new-timeline').value = item.timeline;
+            document.getElementById('form-title').innerText = currentLang === 'en' ? "✏️ Update Item" : "✏️ আইটেম আপডেট করুন";
+            document.getElementById('submit-item-btn').innerText = currentLang === 'en' ? "Save Update" : "আপডেট সেভ করুন";
+            document.getElementById('cancel-edit-btn').classList.remove('hidden');
+        }
+
+        function resetFormState() {
+            document.getElementById('edit-item-id').value = '';
+            document.getElementById('new-item-form').reset();
+            document.getElementById('form-title').innerText = t('addNewItem');
+            document.getElementById('submit-item-btn').innerText = t('saveMaster');
+            document.getElementById('cancel-edit-btn').classList.add('hidden');
+        }
+
+        function deleteItem(id) {
+            const msg = currentLang === 'en' ? "Are you sure you want to delete this item?" : "আইটেমটি নিশ্চিত মুছতে চান?";
+            if (confirm(msg)) {
+                inventory = inventory.filter(i => i.id !== id);
+                saveData();
+            }
+        }
+
+        function processStockIn(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('in-item').value);
+            const qty = parseInt(document.getElementById('in-qty').value) || 0;
+            const item = inventory.find(i => i.id === id);
+            if (item && qty > 0) {
+                item.current += qty;
+                addTransaction('in', item.id, qty, settings.staffName, 'Stock In');
+                saveData();
+                document.getElementById('stock-in-form').reset();
+            }
+        }
+
+        function processStockOut(e) {
+            e.preventDefault();
+            const id = parseInt(document.getElementById('out-item').value);
+            const qty = parseInt(document.getElementById('out-qty').value) || 0;
+            const staff = document.getElementById('out-staff').value;
+            const item = inventory.find(i => i.id === id);
+            if (item && qty > 0) {
+                if (item.current < qty) {
+                    alert(currentLang === 'en' ? "Insufficient stock!" : "পর্যাপ্ত স্টক নেই!");
+                    return;
+                }
+                item.current -= qty;
+                addTransaction('out', item.id, qty, staff, 'Stock Out');
+                saveData();
+                document.getElementById('stock-out-form').reset();
+            }
+        }
+
+        function renderDropdowns() {
+            const inSelect = document.getElementById('in-item');
+            const outSelect = document.getElementById('out-item');
+            inSelect.innerHTML = '';
+            outSelect.innerHTML = '';
+            inventory.forEach(item => {
+                const label = `${escapeHtml(item.name)} (${t('stockCol')}: ${formatNum(item.current)})`;
+                inSelect.innerHTML += `<option value="${item.id}">${label}</option>`;
+                outSelect.innerHTML += `<option value="${item.id}">${label}</option>`;
+            });
+        }
+
+        function submitNewRequisition() {
+            const draftItems = inventory.filter(i => i.reqQty > 0);
+            if (draftItems.length === 0) {
+                alert(currentLang === 'en' ? "No requisition items selected!" : "কোনো চাহিদার আইটেম নির্বাচন করা হয়নি!");
+                return;
+            }
+
+            const reqId = "REQ-" + Math.floor(1000 + Math.random() * 9000);
+            const reqDate = new Date().toLocaleDateString('bn-BD');
+
+            pendingRequisitions.unshift({
+                id: reqId,
+                date: reqDate,
+                staffName: settings.staffName,
+                designation: settings.designation,
+                deptName: settings.deptName,
+                items: draftItems.map(i => ({
+                    itemId: i.id,
+                    name: i.name,
+                    current: i.current,
+                    reqQty: i.reqQty,
+                    timeline: i.timeline
+                }))
+            });
+
+            draftItems.forEach(i => {
+                addTransaction('requisition', i.id, i.reqQty, settings.staffName, 'Requisition ' + reqId);
+            });
+
+            inventory.forEach(i => i.reqQty = 0);
+            saveData();
+            alert(currentLang === 'en'
+                ? `Requisition (${reqId}) submitted.`
+                : `চাহিদাপত্রটি (${reqId}) জমা হয়েছে।`);
+        }
+
+        function renderPendingList() {
+            const container = document.getElementById('pending-collection-container');
+            container.innerHTML = '';
+            if (pendingRequisitions.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">${t('pendingEmpty')}</div>`;
+                return;
+            }
+
+            pendingRequisitions.forEach(req => {
+                container.innerHTML += `
+                    <div class="border border-amber-200 bg-amber-50/30 rounded-xl p-3 text-xs space-y-2">
+                        <div class="flex justify-between items-center border-b border-amber-200/60 pb-1.5 font-bold">
+                            <span class="text-amber-900">${escapeHtml(req.id)} (${escapeHtml(req.date)})</span>
+                            <span class="text-slate-600">${escapeHtml(req.deptName)}</span>
+                        </div>
+                        <div class="flex flex-wrap gap-1.5 pt-1">
+                            <button onclick="openCollectionModal('${escapeHtml(req.id)}')" class="flex-1 bg-amber-600 hover:bg-amber-700 text-white font-bold py-1.5 px-2 rounded-lg text-center transition">🛒 ${currentLang === 'en' ? 'Collect' : 'মালামাল সংগ্রহ'}</button>
+                            <button onclick="revertToDraft('${escapeHtml(req.id)}')" class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-1.5 px-2 rounded-lg transition">↩️ ${currentLang === 'en' ? 'Revert' : 'ড্রাফটে ফেরান'}</button>
+                            <button onclick="printFormalRequisition('${escapeHtml(req.id)}', 'pending')" class="bg-slate-700 hover:bg-slate-800 text-white font-bold py-1.5 px-2 rounded-lg transition">🖨️ ${currentLang === 'en' ? 'Print' : 'প্রিন্ট'}</button>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function revertToDraft(reqId) {
+            const msg = currentLang === 'en'
+                ? `Revert requisition ${reqId} back to draft?`
+                : `আইডি ${reqId} এর চাহিদাপত্রটি পুনরায় ড্রাফটে ফেরত নিতে চান?`;
+            if (confirm(msg)) {
+                const reqIndex = pendingRequisitions.findIndex(r => r.id === reqId);
+                if (reqIndex === -1) return;
+
+                const req = pendingRequisitions[reqIndex];
+                req.items.forEach(reqItem => {
+                    const invItem = inventory.find(i => i.id === reqItem.itemId)
+                        || inventory.find(i => i.name === reqItem.name);
+                    if (invItem) {
+                        invItem.reqQty = reqItem.reqQty;
+                        if (reqItem.timeline) invItem.timeline = reqItem.timeline;
+                    }
+                });
+
+                pendingRequisitions.splice(reqIndex, 1);
+                saveData();
+                alert(currentLang === 'en' ? "Requisition reverted to draft." : "চাহিদাপত্রটি ড্রাফটে সফলভাবে ব্যাক করা হয়েছে।");
+            }
+        }
+
+        function renderHistoryList() {
+            const container = document.getElementById('history-collection-container');
+            container.innerHTML = '';
+            if (historyRequisitions.length === 0) {
+                container.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">${t('historyEmpty')}</div>`;
+                return;
+            }
+
+            historyRequisitions.forEach(req => {
+                container.innerHTML += `
+                    <div class="border border-emerald-200 bg-emerald-50/30 rounded-xl p-3 text-xs space-y-2">
+                        <div class="flex justify-between items-center border-b border-emerald-200/60 pb-1.5 font-bold">
+                            <span class="text-emerald-900">${escapeHtml(req.id)} (${escapeHtml(req.date)})</span>
+                            <span class="text-slate-600">${escapeHtml(req.deptName)}</span>
+                        </div>
+                        <button onclick="printFormalRequisition('${escapeHtml(req.id)}', 'history')" class="w-full bg-emerald-600 text-white font-bold py-1.5 px-3 rounded-lg">🖨️ ${currentLang === 'en' ? 'Reprint Form-K' : 'ফরম-ক পুনঃপ্রিন্ট'}</button>
+                    </div>
+                `;
+            });
+        }
+
+        function openCollectionModal(reqId) {
+            const req = pendingRequisitions.find(r => r.id === reqId);
+            if (!req) return;
+            activeModalReqId = reqId;
+            document.getElementById('modal-req-title').innerText =
+                (currentLang === 'en' ? 'Collection Entry' : 'মালামাল সংগ্রহ এন্ট্রি') + ` (${req.id})`;
+            const body = document.getElementById('modal-items-body');
+            body.innerHTML = '';
+
+            req.items.forEach((item, idx) => {
+                body.innerHTML += `
+                    <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
+                        <div>
+                            <h4 class="font-bold text-xs text-slate-800">${escapeHtml(item.name)}</h4>
+                            <p class="text-[10px] text-slate-500">${currentLang === 'en' ? 'Requested' : 'চাহিদা'}: ${formatNum(item.reqQty)}${t('stockUnit')}</p>
+                        </div>
+                        <input type="number" id="collect-input-${idx}" min="0" value="${item.reqQty}" class="w-16 border border-slate-300 rounded p-1 text-center font-bold text-xs">
+                    </div>
+                `;
+            });
+
+            document.getElementById('collection-modal').classList.remove('hidden');
+        }
+
+        function closeCollectionModal() {
+            document.getElementById('collection-modal').classList.add('hidden');
+            activeModalReqId = null;
+        }
+
+        function finalizeCollectionWorkflow() {
+            if (!activeModalReqId) return;
+            const reqIndex = pendingRequisitions.findIndex(r => r.id === activeModalReqId);
+            if (reqIndex === -1) return;
+
+            const req = pendingRequisitions[reqIndex];
+            req.items.forEach((item, idx) => {
+                const collected = parseInt(document.getElementById(`collect-input-${idx}`).value) || 0;
+                const invItem = inventory.find(i => i.id === item.itemId)
+                    || inventory.find(i => i.name === item.name);
+                if (invItem) {
+                    invItem.current += collected;
+                    if (collected > 0) {
+                        addTransaction('in', invItem.id, collected, settings.staffName, 'Collected ' + req.id);
+                    }
+                }
+            });
+
+            historyRequisitions.unshift(req);
+            pendingRequisitions.splice(reqIndex, 1);
+            closeCollectionModal();
+            saveData();
+            alert(currentLang === 'en' ? "Collection completed!" : "সংগ্রহ সম্পন্ন করা হয়েছে!");
+        }
+
+        /* =====================================================
+           প্রিন্ট ফাংশন — v6.10 এর সাথে সম্পূর্ণ অপরিবর্তিত
+           ===================================================== */
+
+        function printStockRegister() {
+            document.getElementById('reg-print-dept').innerText = settings.deptName || 'সাধারণ শাখা';
+            const tbody = document.getElementById('register-rows');
+            tbody.innerHTML = '';
+
+            const availableItems = inventory
+                .filter(item => item.current > 0)
+                .sort((a, b) => a.name.localeCompare(b.name, 'bn', { sensitivity: 'accent' }));
+
+            if (availableItems.length === 0) {
+                alert(currentLang === 'en' ? "No items currently in stock!" : "বর্তমানে কোনো আইটেমের স্টক উপলব্ধ নেই!");
+                return;
+            }
+
+            const banglaNumerals = ['০১', '০২', '০৩', '০৪', '০৫', '০৬', '০৭', '০৮', '০৯', '১০', '১১', '১২', '১৩', '১৪', '১৫', '১৬', '১৭', '১৮', '১৯', '২০'];
+
+            availableItems.forEach((item, idx) => {
+                const sl = banglaNumerals[idx] || convertToBanglaNumber(idx + 1);
+                let emptyCells = '';
+                for (let i = 0; i < 10; i++) {
+                    emptyCells += `<td class="border border-black h-8"></td>`;
+                }
+                tbody.innerHTML += `
+                    <tr class="text-center h-8">
+                        <td class="border border-black font-bold py-1 px-1">${sl}</td>
+                        <td class="border border-black text-left font-bold px-2 py-1">${escapeHtml(item.name)}</td>
+                        <td class="border border-black font-bold py-1 px-1">${convertToBanglaNumber(item.current)}</td>
+                        ${emptyCells}
+                        <td class="border border-black font-bold py-1 px-1"></td>
+                    </tr>
+                `;
+            });
+
+            document.body.classList.remove('print-requisition-mode');
+            document.body.classList.add('print-register-mode');
+            window.print();
+        }
+
+        function previewDraftRequisition() {
+            const draftItems = inventory.filter(i => i.reqQty > 0);
+            if (draftItems.length === 0) {
+                alert(currentLang === 'en' ? "No requisition items selected!" : "কোনো চাহিদার আইটেম সিলেক্ট করা নেই!");
+                return;
+            }
+            renderPrintLayout(draftItems, new Date().toLocaleDateString('bn-BD'), settings.staffName, settings.designation, settings.deptName);
+
+            document.body.classList.remove('print-register-mode');
+            document.body.classList.add('print-requisition-mode');
+            window.print();
+        }
+
+        function printFormalRequisition(reqId, type) {
+            let list = type === 'pending' ? pendingRequisitions : historyRequisitions;
+            const req = list.find(r => r.id === reqId);
+            if (!req) return;
+            renderPrintLayout(req.items, req.date, req.staffName, req.designation, req.deptName);
+
+            document.body.classList.remove('print-register-mode');
+            document.body.classList.add('print-requisition-mode');
+            window.print();
+        }
+
+        function renderPrintLayout(items, date, staff, desig, dept) {
+            document.getElementById('print-dept-1').innerText = dept;
+            document.getElementById('print-dept-2').innerText = dept;
+            document.getElementById('print-date-1').innerText = date;
+            document.getElementById('print-date-2').innerText = date;
+            document.getElementById('print-staff-1').innerText = staff.replace(/<\/?[^>]+(>|$)/g, "");
+            document.getElementById('print-staff-2').innerText = staff.replace(/<\/?[^>]+(>|$)/g, "");
+            document.getElementById('print-desig-1').innerText = desig;
+            document.getElementById('print-desig-2').innerText = desig;
+
+            let rowsHtml = '';
+            const banglaNumerals = ['০১', '০২', '০৩', '০৪', '০৫', '০৬', '০৭', '০৮', '০৯', '১০', '১১', '১২'];
+            const maxRows = Math.max(8, Math.min(items.length, 12));
+
+            for (let i = 0; i < maxRows; i++) {
+                const item = items[i] || null;
+                const sl = banglaNumerals[i] || convertToBanglaNumber(i + 1);
+
+                rowsHtml += `
+                    <tr class="text-center h-5 bg-white">
+                        <td class="border border-black p-0.5 font-bold">${sl}.</td>
+                        <td class="border border-black p-0.5 text-left px-1.5 font-bold">${item ? escapeHtml(item.name) : ''}</td>
+                        <td class="border border-black p-0.5">${item ? convertToBanglaNumber(item.current) : ''}</td>
+                        <td class="border border-black p-0.5 font-bold">${item ? convertToBanglaNumber(item.reqQty) : ''}</td>
+                        <td class="border border-black p-0.5 text-[9px]">${item ? escapeHtml(item.timeline) : ''}</td>
+                        <td class="border border-black p-0.5"></td>
+                    </tr>
+                `;
+            }
+
+            document.getElementById('print-rows-1').innerHTML = rowsHtml;
+            document.getElementById('print-rows-2').innerHTML = rowsHtml;
+        }
+
+        /* ---------- ডাটা ম্যানেজমেন্ট ---------- */
+
+        function clearData() {
+            const msg = currentLang === 'en' ? "Reset all data?" : "সমস্ত ডাটা রিসেট করতে চান?";
+            if (confirm(msg)) {
+                // শুধু এই অ্যাপের কী-গুলো সরান (অন্য ডাটা রক্ষা করুন)
+                ['pro_stock_v6_data', 'pro_stock_v6_settings', 'pro_stock_v6_pending',
+                 'pro_stock_v6_history', 'pro_stock_v6_transactions', 'pro_stock_v6_lang',
+                 'pro_stock_v5.9.3_data', 'pro_stock_v5.9.3_settings',
+                 'pro_stock_data', 'pro_stock_settings'].forEach(k => localStorage.removeItem(k));
+                location.reload();
+            }
+        }
+
+        function exportData() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
+                data: inventory,
+                settings: settings,
+                pending: pendingRequisitions,
+                history: historyRequisitions,
+                transactions: transactions,
+                version: '6.11'
+            }));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute('href', dataStr);
+            downloadAnchor.setAttribute('download', `pro_stock_v6.11_backup.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+        }
+
+        function importData(event) {
+            const fileReader = new FileReader();
+            fileReader.onload = function(e) {
+                try {
+                    const parsed = JSON.parse(e.target.result);
+                    // পুরোনো ফরম্যাট: { data, settings, pending, history }
+                    // নতুন ফরম্যাট: { data/inventory, settings, pending, history, transactions }
+                    const inv = parsed.data || parsed.inventory;
+                    if (inv) {
+                        const migrated = inv.map(item => ({
+                            ...item,
+                            unit: item.unit || 'টি',
+                            category: item.category || 'সাধারণ'
+                        }));
+                        localStorage.setItem('pro_stock_v6_data', JSON.stringify(migrated));
+                    }
+                    if (parsed.settings) localStorage.setItem('pro_stock_v6_settings', JSON.stringify(parsed.settings));
+                    if (parsed.pending) localStorage.setItem('pro_stock_v6_pending', JSON.stringify(parsed.pending));
+                    if (parsed.history) localStorage.setItem('pro_stock_v6_history', JSON.stringify(parsed.history));
+                    if (parsed.transactions) localStorage.setItem('pro_stock_v6_transactions', JSON.stringify(parsed.transactions));
+                    alert(currentLang === 'en' ? 'Data imported successfully!' : 'ডাটা সফলভাবে ইমপোর্ট হয়েছে!');
+                    location.reload();
+                } catch (err) {
+                    alert(currentLang === 'en' ? 'Invalid file format!' : 'ভুল ফাইল ফরম্যাট!');
+                }
+            };
+            fileReader.readAsText(event.target.files[0]);
+        }
+
+        /* ---------- Dropbox Sync (PKCE) ---------- */
+
+        function updateDropboxStatusUI() {
+            const token = localStorage.getItem('dropbox_access_token');
+            const statusEl = document.getElementById('dbx-status');
+            const btn = document.getElementById('dbx-connect-btn');
+            if (statusEl) {
+                statusEl.innerHTML = token
+                    ? '🟢 ' + (currentLang === 'en' ? 'Connected' : 'সংযুক্ত')
+                    : '⚪ ' + t('notConnected');
+            }
+            if (btn) {
+                btn.innerHTML = token
+                    ? '✅ ' + (currentLang === 'en' ? 'Reconnect Dropbox' : 'Dropbox পুনঃসংযোগ')
+                    : '🔗 ' + t('connectDropbox');
+            }
+        }
+
+        async function dropboxConnect() {
+            if (typeof Dropbox === 'undefined') {
+                alert('Dropbox SDK লোড হয়নি। ইন্টারনেট সংযোগ পরীক্ষা করুন।');
+                return;
+            }
+            try {
+                const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
+                await dbxAuth.generatePKCECodes();
+                // verifier সংরক্ষণ (কলব্যাকে প্রয়োজন)
+                localStorage.setItem('dropbox_pkce_verifier', dbxAuth.getCodeVerifier());
+
+                const authUrl = await dbxAuth.getAuthenticationUrl(
+                    DROPBOX_REDIRECT_URI,
+                    null,
+                    'code',
+                    'offline',
+                    null,
+                    'none',
+                    false
+                );
+                window.location.href = authUrl;
+            } catch (err) {
+                console.error(err);
+                alert('Dropbox সংযোগ ব্যর্থ: ' + err.message);
+            }
+        }
+
+        async function dropboxHandleCallback() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const code = urlParams.get('code');
+            if (!code) return;
+
+            const verifier = localStorage.getItem('dropbox_pkce_verifier');
+            if (!verifier) {
+                alert('PKCE verifier পাওয়া যায়নি। আবার সংযোগ করুন।');
+                return;
+            }
+            try {
+                const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
+                dbxAuth.setCodeVerifier(verifier);
+                const tokenResult = await dbxAuth.getAccessTokenFromCode(DROPBOX_REDIRECT_URI, code);
+                localStorage.setItem('dropbox_access_token', tokenResult.result.access_token);
+                if (tokenResult.result.refresh_token) {
+                    localStorage.setItem('dropbox_refresh_token', tokenResult.result.refresh_token);
+                }
+                // URL পরিষ্কার করুন
+                window.history.replaceState({}, document.title, window.location.pathname);
+                updateDropboxStatusUI();
+                alert(currentLang === 'en' ? 'Dropbox connected!' : 'Dropbox সংযোগ সম্পন্ন!');
+            } catch (err) {
+                console.error(err);
+                alert('ড্রপবক্স অনুমোদন ব্যর্থ: ' + err.message);
+            }
+        }
+
+        async function getDropboxAccessToken() {
+            let token = localStorage.getItem('dropbox_access_token');
+            if (token) return token;
+
+            const refresh = localStorage.getItem('dropbox_refresh_token');
+            if (!refresh) return null;
+
+            try {
+                const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
+                const res = await dbxAuth.refreshAccessToken(refresh);
+                token = res.result.access_token;
+                localStorage.setItem('dropbox_access_token', token);
+                return token;
+            } catch (err) {
+                console.error('Token refresh failed:', err);
+                return null;
+            }
+        }
+
+        async function dropboxSyncUpload() {
+            const token = await getDropboxAccessToken();
+            if (!token) {
+                alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।');
+                return;
+            }
+            try {
+                const dbx = new Dropbox.Dropbox({ accessToken: token });
+                const data = JSON.stringify({
+                    data: inventory,
+                    settings: settings,
+                    pending: pendingRequisitions,
+                    history: historyRequisitions,
+                    transactions: transactions,
+                    version: '6.11'
+                });
+                await dbx.filesUpload({
+                    path: '/pro-stock-backup.json',
+                    contents: data,
+                    mode: { '.tag': 'overwrite' }
+                });
+                alert(currentLang === 'en' ? 'Synced to Dropbox!' : 'Dropbox এ সিঙ্ক সম্পন্ন!');
+            } catch (err) {
+                console.error(err);
+                // টোকেন মেয়াদোত্তীর্ণ হলে রিফ্রেশ চেষ্টা
+                if (err.status === 401) {
+                    localStorage.removeItem('dropbox_access_token');
+                    alert('টোকেন মেয়াদোত্তীর্ণ। আবার সংযোগ করুন।');
+                } else {
+                    alert('সিঙ্ক ব্যর্থ: ' + err.message);
+                }
+            }
+        }
+
+        async function dropboxSyncDownload() {
+            const token = await getDropboxAccessToken();
+            if (!token) {
+                alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।');
+                return;
+            }
+            try {
+                const dbx = new Dropbox.Dropbox({ accessToken: token });
+                const response = await dbx.filesDownload({ path: '/pro-stock-backup.json' });
+                const text = await response.result.fileBlob.text();
+                const parsed = JSON.parse(text);
+                const inv = parsed.data || parsed.inventory;
+                if (inv) localStorage.setItem('pro_stock_v6_data', JSON.stringify(inv));
+                if (parsed.settings) localStorage.setItem('pro_stock_v6_settings', JSON.stringify(parsed.settings));
+                if (parsed.pending) localStorage.setItem('pro_stock_v6_pending', JSON.stringify(parsed.pending));
+                if (parsed.history) localStorage.setItem('pro_stock_v6_history', JSON.stringify(parsed.history));
+                if (parsed.transactions) localStorage.setItem('pro_stock_v6_transactions', JSON.stringify(parsed.transactions));
+                alert(currentLang === 'en' ? 'Downloaded from Dropbox!' : 'Dropbox থেকে ডাউনলোড সম্পন্ন!');
+                location.reload();
+            } catch (err) {
+                console.error(err);
+                if (err.status === 409) {
+                    alert('Dropbox-এ কোনো ব্যাকআপ ফাইল পাওয়া যায়নি। আগে আপলোড করুন।');
+                } else if (err.status === 401) {
+                    localStorage.removeItem('dropbox_access_token');
+                    alert('টোকেন মেয়াদোত্তীর্ণ। আবার সংযোগ করুন।');
+                } else {
+                    alert('ডাউনলোড ব্যর্থ: ' + err.message);
+                }
+            }
+        }
+
+        /* ---------- মোবাইল মেনু ---------- */
+        function toggleMobileMenu() {
+            const panel = document.getElementById('mobile-menu-panel');
+            panel.classList.toggle('hidden');
+        }
+
+        /* ---------- অনলোড ---------- */
+        window.onload = function() {
+            // Dropbox কলব্যাক হ্যান্ডেল (যদি URL-এ code থাকে)
+            dropboxHandleCallback().then(() => {
+                renderUI();
+            });
+            renderUI();
+            // প্রিন্ট শেষে class পরিষ্কার
+            window.onafterprint = function() {
+                document.body.classList.remove('print-requisition-mode', 'print-register-mode');
+            };
+        };
+    </script>
+</body>
+</html>
