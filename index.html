@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>প্রো-স্টক ৬.১১ | অ্যালফাবেটিক স্টক রেজিস্টার</title>
+    <title>প্রো-স্টক ৬.১২ | অ্যালফাবেটিক স্টক রেজিস্টার</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script src="https://cdn.jsdelivr.net/npm/dropbox@10.46.0/dist/Dropbox-sdk.min.js"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -15,49 +15,29 @@
         ::-webkit-scrollbar-track { background: #f1f5f9; }
         ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
 
-        /* ===== মোবাইল রেসপন্সিভ ===== */
         @media (max-width: 768px) {
             #stock-table-body tr {
-                display: block;
-                margin-bottom: 12px;
-                border: 1px solid #e2e8f0;
-                border-radius: 12px;
-                padding: 12px;
-                background: #fff;
+                display: block; margin-bottom: 12px; border: 1px solid #e2e8f0;
+                border-radius: 12px; padding: 12px; background: #fff;
                 box-shadow: 0 1px 3px rgba(0,0,0,0.05);
             }
             #stock-table-body td {
-                display: flex;
-                justify-content: space-between;
-                align-items: center;
-                padding: 6px 0;
-                border: none;
-                text-align: right;
+                display: flex; justify-content: space-between; align-items: center;
+                padding: 6px 0; border: none; text-align: right;
             }
             #stock-table-body td::before {
-                content: attr(data-label);
-                font-weight: 700;
-                color: #64748b;
-                font-size: 11px;
-                text-align: left;
-                flex-shrink: 0;
-                margin-right: 8px;
+                content: attr(data-label); font-weight: 700; color: #64748b;
+                font-size: 11px; text-align: left; flex-shrink: 0; margin-right: 8px;
             }
             #stock-table-body td:first-child {
-                font-size: 14px;
-                border-bottom: 1px solid #f1f5f9;
-                padding-bottom: 8px;
-                margin-bottom: 4px;
+                font-size: 14px; border-bottom: 1px solid #f1f5f9;
+                padding-bottom: 8px; margin-bottom: 4px; justify-content: flex-start; text-align: left;
             }
             #stock-table-body td:first-child::before { display: none; }
-            #stock-table-body td:first-child { justify-content: flex-start; text-align: left; }
             #stock-table-body td:last-child { justify-content: flex-end; gap: 8px; }
             #stock-table-body td:last-child::before { display: none; }
             #stock-table-body td:last-child button {
-                padding: 6px 14px;
-                border-radius: 8px;
-                background: #f1f5f9;
-                font-size: 12px;
+                padding: 6px 14px; border-radius: 8px; background: #f1f5f9; font-size: 12px;
             }
             .mobile-nav { display: flex !important; }
             aside { display: none !important; }
@@ -66,72 +46,44 @@
             .header-actions { flex-wrap: wrap; gap: 4px; }
             .header-actions button { font-size: 10px; padding: 4px 8px; }
         }
-        @media (min-width: 769px) {
-            .mobile-nav { display: none !important; }
-        }
+        @media (min-width: 769px) { .mobile-nav { display: none !important; } }
+
+        /* 低库存行高亮置顶 */
+        tr.critical-row { background-color: #fff1f2 !important; border-left: 3px solid #e11d48; }
 
         @media print {
-            @page {
-                size: A4 portrait;
-                margin: 6mm;
-            }
-            html, body {
-                height: 100%;
-                background: #ffffff !important;
-                overflow: hidden !important;
-            }
+            @page { size: A4 portrait; margin: 6mm; }
+            html, body { height: 100%; background: #ffffff !important; overflow: hidden !important; }
             body * { visibility: hidden; }
-
             body.print-requisition-mode #print-window-area,
-            body.print-requisition-mode #print-window-area * {
-                visibility: visible;
-            }
+            body.print-requisition-mode #print-window-area * { visibility: visible; }
             body.print-requisition-mode #print-window-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100vw;
-                height: 100vh;
-                padding: 4mm !important;
-                margin: 0 !important;
-                box-sizing: border-box;
-                background-color: #ffffff !important;
-                display: flex !important;
-                flex-direction: column !important;
-                justify-content: space-between !important;
+                position: absolute; left: 0; top: 0; width: 100vw; height: 100vh;
+                padding: 4mm !important; margin: 0 !important; box-sizing: border-box;
+                background-color: #ffffff !important; display: flex !important;
+                flex-direction: column !important; justify-content: space-between !important;
             }
-
             body.print-register-mode #print-register-area,
-            body.print-register-mode #print-register-area * {
-                visibility: visible;
-            }
+            body.print-register-mode #print-register-area * { visibility: visible; }
             body.print-register-mode #print-register-area {
-                position: absolute;
-                left: 0;
-                top: 0;
-                width: 100vw;
-                height: 100vh;
-                padding: 4mm !important;
-                margin: 0 !important;
-                box-sizing: border-box;
-                background-color: #ffffff !important;
-                display: block !important;
+                position: absolute; left: 0; top: 0; width: 100vw; height: 100vh;
+                padding: 4mm !important; margin: 0 !important; box-sizing: border-box;
+                background-color: #ffffff !important; display: block !important;
             }
-
             .no-print { display: none !important; }
         }
     </style>
 </head>
 <body class="bg-slate-50 text-slate-800 flex h-screen overflow-hidden">
 
-    <!-- ===== বাম পাশের সাইডবার (ডেস্কটপ) ===== -->
+    <!-- 侧边栏 -->
     <aside class="w-64 bg-slate-900 text-slate-200 hidden md:flex flex-col justify-between p-5 shadow-2xl shrink-0 no-print">
         <div class="space-y-6">
             <div class="flex items-center space-x-3 px-2 py-3 border-b border-slate-800">
                 <span class="text-2xl bg-blue-600 p-1.5 rounded-lg text-white shadow-md">🏢</span>
                 <div>
                     <h1 class="text-base font-bold tracking-wide text-white leading-tight" id="sidebar-dept-name">লোডিং...</h1>
-                    <span class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">v6.11 Sync Engine</span>
+                    <span class="text-[10px] text-amber-400 font-semibold tracking-wider uppercase">v6.12 Smart Sort</span>
                 </div>
             </div>
             <nav class="space-y-1">
@@ -163,7 +115,7 @@
         </div>
     </aside>
 
-    <!-- ===== মোবাইল নিচের নেভিগেশন ===== -->
+    <!-- 移动端底部导航 -->
     <nav class="mobile-nav no-print hidden fixed bottom-0 left-0 right-0 bg-slate-900 text-slate-200 border-t border-slate-700 z-40 px-2 py-2 justify-around items-center shadow-2xl">
         <button onclick="window.scrollTo({top:0,behavior:'smooth'})" class="flex flex-col items-center gap-0.5 text-[10px] text-blue-400">
             <span class="text-lg">📊</span><span data-i18n="home">হোম</span>
@@ -179,7 +131,7 @@
         </button>
     </nav>
 
-    <!-- ===== মোবাইল মেনু প্যানেল ===== -->
+    <!-- 移动端菜单面板 -->
     <div id="mobile-menu-panel" class="no-print hidden fixed inset-0 bg-slate-900/95 z-50 flex flex-col p-6 text-white overflow-y-auto">
         <div class="flex justify-between items-center mb-6">
             <h2 class="font-bold text-lg">☰ <span data-i18n="menu">মেনু</span></h2>
@@ -199,7 +151,7 @@
         </div>
     </div>
 
-    <!-- ===== মেইন কন্টেন্ট ===== -->
+    <!-- 主内容 -->
     <div class="flex-1 flex flex-col overflow-y-auto no-print main-wrap">
         <header class="bg-white border-b border-slate-200 h-16 flex items-center justify-between px-4 md:px-6 shrink-0 sticky top-0 z-10 shadow-sm">
             <h2 class="text-sm md:text-base font-bold text-slate-800 flex items-center gap-2">
@@ -223,9 +175,8 @@
                 </div>
             </div>
 
-            <!-- অপারেশন প্যানেল -->
+            <!-- 操作面板 -->
             <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
-                <!-- নতুন আইটেম -->
                 <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
                     <div class="flex items-center justify-between mb-4 border-b border-slate-100 pb-3">
                         <h3 id="form-title" class="font-bold text-slate-800 text-sm" data-i18n="addNewItem">✨ নতুন স্টেশনারি আইটেম মাস্টার লিস্টে যুক্ত করুন</h3>
@@ -261,7 +212,6 @@
                     </form>
                 </div>
 
-                <!-- স্টক ইন -->
                 <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
                     <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
                         <span class="text-emerald-500 text-lg">📥</span>
@@ -280,7 +230,6 @@
                     </form>
                 </div>
 
-                <!-- স্টক আউট -->
                 <div class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
                     <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
                         <span class="text-rose-500 text-lg">📤</span>
@@ -306,7 +255,7 @@
                 </div>
             </section>
 
-            <!-- প্রোফাইল সেটিংস -->
+            <!-- 设置 -->
             <section class="bg-white p-4 md:p-5 rounded-xl shadow-sm border border-slate-200">
                 <div class="flex items-center gap-2 mb-4 border-b border-slate-100 pb-3">
                     <span class="text-slate-600 text-lg">⚙️</span>
@@ -335,7 +284,7 @@
                 </form>
             </section>
 
-            <!-- রেজিস্টার ও ড্রাফট -->
+            <!-- 库存表 -->
             <section class="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 lg:col-span-2 overflow-hidden">
                     <div class="p-4 border-b border-slate-100 font-bold text-slate-800 text-sm flex justify-between items-center bg-slate-50/50 flex-wrap gap-2">
@@ -377,7 +326,7 @@
                 </div>
             </section>
 
-            <!-- পেন্ডিং ও ইতিহাস -->
+            <!-- 待处理与历史 -->
             <section class="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
                 <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col">
                     <div class="p-4 border-b border-slate-100 font-bold text-amber-800 text-sm bg-amber-50/50 flex justify-between items-center">
@@ -399,7 +348,7 @@
         </main>
     </div>
 
-    <!-- ===== প্রোডাক্ট কালেকশন মোডাল ===== -->
+    <!-- 收集模态框 -->
     <div id="collection-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 no-print">
         <div class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-xl overflow-hidden flex flex-col max-h-[85vh]">
             <div class="bg-slate-900 p-4 text-white flex justify-between items-center">
@@ -417,10 +366,8 @@
         </div>
     </div>
 
-    <!-- ===== প্রিন্ট ফরম-ক (অপরিবর্তিত) ===== -->
+    <!-- 打印区域（保持不变） -->
     <div id="print-window-area" class="hidden text-black font-serif text-[11px] leading-tight bg-white">
-
-        <!-- =================১ম অনুলিপি: জিএস দপ্তরের কপি================= -->
         <div class="w-full flex flex-col justify-between flex-1 pb-1 bg-white">
             <div>
                 <div class="flex justify-between items-start mb-0.5">
@@ -432,27 +379,17 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="text-center">
                     <div class="font-bold text-[13px]">بسم الله الرحمن الرحيم</div>
                     <div class="font-bold text-[15px]">আহমদীয়া মুসলিম জামা'ত, বাংলাদেশ</div>
                     <div class="text-[10px]">৪ নং বকশীবাজার রোড, ঢাকা-১২১১</div>
                     <div class="font-bold text-[12px] my-0.5 inline-block border-b border-black">চাহিদা পত্র ফরম</div>
                 </div>
-
                 <div class="border border-black my-1 flex justify-between items-center px-3 py-1 text-[11px] font-bold bg-white">
-                    <div class="w-1/2">
-                        দপ্তর/বিভাগ: <span id="print-dept-1" class="font-normal border-b border-dotted border-black px-2"></span>
-                    </div>
-                    <div class="w-1/2 text-right">
-                        আবেদনের তারিখ: <span id="print-date-1" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span>
-                    </div>
+                    <div class="w-1/2">দপ্তর/বিভাগ: <span id="print-dept-1" class="font-normal border-b border-dotted border-black px-2"></span></div>
+                    <div class="w-1/2 text-right">আবেদনের তারিখ: <span id="print-date-1" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span></div>
                 </div>
-
-                <div class="text-center font-bold text-[12px] my-0.5">
-                    প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-
-                </div>
-
+                <div class="text-center font-bold text-[12px] my-0.5">প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-</div>
                 <table class="w-full border-collapse border border-black text-[10px] mb-1 bg-white">
                     <thead>
                         <tr class="bg-white text-center font-bold">
@@ -467,40 +404,28 @@
                     <tbody id="print-rows-1" class="bg-white"></tbody>
                 </table>
             </div>
-
             <div class="grid grid-cols-3 gap-2 text-center text-[10px] mt-1 bg-white">
                 <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
                     <div class="text-left leading-tight">
                         <p class="font-bold">নাম:- <span id="print-staff-1" class="font-normal"></span></p>
                         <p class="font-bold">পদবী:- <span id="print-desig-1" class="font-normal"></span></p>
                     </div>
-                    <div class="mt-auto border-t border-dotted border-black pt-0.5">
-                        <p class="font-bold">স্বাক্ষর: চাহিদা প্রদানকারীর</p>
-                    </div>
+                    <div class="mt-auto border-t border-dotted border-black pt-0.5"><p class="font-bold">স্বাক্ষর: চাহিদা প্রদানকারীর</p></div>
                 </div>
                 <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
-                    <div class="mt-auto border-t border-dotted border-black pt-0.5">
-                        <p class="font-bold">বিভাগীয় প্রধান/সংশ্লিষ্ট সেক্রেটারির স্বাক্ষর</p>
-                    </div>
+                    <div class="mt-auto border-t border-dotted border-black pt-0.5"><p class="font-bold">বিভাগীয় প্রধান/সংশ্লিষ্ট সেক্রেটারির স্বাক্ষর</p></div>
                 </div>
                 <div class="border border-black p-1.5 flex flex-col justify-between h-20 text-center bg-white">
-                    <p class="text-[9px] leading-tight border-b border-black pb-0.5">
-                        চাহিদার প্রেক্ষিতে বর্নীত দ্রব্যাদি বর্তমান স্টক থেকে সরবরাহ করা হউক।
-                    </p>
-                    <div class="border-t border-dotted border-black pt-0.5">
-                        <p class="font-bold">জেনারেল সেক্রেটারির স্বাক্ষর ও সিল</p>
-                    </div>
+                    <p class="text-[9px] leading-tight border-b border-black pb-0.5">চাহিদার প্রেক্ষিতে বর্নীত দ্রব্যাদি বর্তমান স্টক থেকে সরবরাহ করা হউক।</p>
+                    <div class="border-t border-dotted border-black pt-0.5"><p class="font-bold">জেনারেল সেক্রেটারির স্বাক্ষর ও সিল</p></div>
                 </div>
             </div>
         </div>
-
         <div class="w-full my-2 flex items-center justify-center shrink-0 bg-white">
             <div class="w-full border-b-2 border-dashed border-black relative">
                 <span class="absolute right-2 -top-2.5 bg-white px-1 text-[9px] font-mono border border-black rounded">✂ কাটুন</span>
             </div>
         </div>
-
-        <!-- =================২য় অনুলিপি: সংশ্লিষ্ট দপ্তরের কপি================= -->
         <div class="w-full flex flex-col justify-between flex-1 pt-1 bg-white">
             <div>
                 <div class="flex justify-between items-start mb-0.5">
@@ -512,27 +437,17 @@
                         </div>
                     </div>
                 </div>
-
                 <div class="text-center">
                     <div class="font-bold text-[13px]">بسم الله الرحمن الرحيم</div>
                     <div class="font-bold text-[15px]">আহমদীয়া মুসলিম জামা'ত, বাংলাদেশ</div>
                     <div class="text-[10px]">৪ নং বকশীবাজার রোড, ঢাকা-১২১১</div>
                     <div class="font-bold text-[12px] my-0.5 inline-block border-b border-black">চাহিদা পত্র ফরম</div>
                 </div>
-
                 <div class="border border-black my-1 flex justify-between items-center px-3 py-1 text-[11px] font-bold bg-white">
-                    <div class="w-1/2">
-                        দপ্তর/বিভাগ: <span id="print-dept-2" class="font-normal border-b border-dotted border-black px-2"></span>
-                    </div>
-                    <div class="w-1/2 text-right">
-                        আবেদনের তারিখ: <span id="print-date-2" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span>
-                    </div>
+                    <div class="w-1/2">দপ্তর/বিভাগ: <span id="print-dept-2" class="font-normal border-b border-dotted border-black px-2"></span></div>
+                    <div class="w-1/2 text-right">আবেদনের তারিখ: <span id="print-date-2" class="font-normal border-b border-dotted border-black px-2">..../..../২০....</span></div>
                 </div>
-
-                <div class="text-center font-bold text-[12px] my-0.5">
-                    প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-
-                </div>
-
+                <div class="text-center font-bold text-[12px] my-0.5">প্রয়োজনীয় পণ্য / দ্রব্যের তালিকা:-</div>
                 <table class="w-full border-collapse border border-black text-[10px] mb-1 bg-white">
                     <thead>
                         <tr class="bg-white text-center font-bold">
@@ -547,7 +462,6 @@
                     <tbody id="print-rows-2" class="bg-white"></tbody>
                 </table>
             </div>
-
             <div class="grid grid-cols-2 gap-6 items-end text-[10px] mt-1 bg-white">
                 <div class="text-left leading-tight">
                     <p class="border-t border-dotted border-black inline-block pt-0.5 w-48 font-bold">স্বাক্ষর: চাহিদা প্রদানকারীর</p>
@@ -565,13 +479,12 @@
         </div>
     </div>
 
-    <!-- ===== মাসিক স্টক রেজিস্টার (অপরিবর্তিত) ===== -->
+    <!-- 月度库存登记打印（保持不变） -->
     <div id="print-register-area" class="hidden text-black font-sans text-[11px] leading-tight bg-white">
         <div class="text-center mb-2">
             <h2 class="font-bold text-base text-slate-900">মালামাল ইস্যু ও ব্যবহার ট্র্যাকিং রেজিস্টার</h2>
             <p class="text-xs font-semibold">দপ্তর/বিভাগ: <span id="reg-print-dept" class="border-b border-black font-bold"></span> | মাস: ...................................., ২০.... ইং</p>
         </div>
-
         <table class="w-full border-collapse border border-black text-[10px] bg-white">
             <thead>
                 <tr class="bg-slate-100 text-center font-bold border-b border-black">
@@ -593,7 +506,6 @@
             </thead>
             <tbody id="register-rows" class="bg-white"></tbody>
         </table>
-
         <div class="flex justify-between items-center mt-6 text-[10px]">
             <div>
                 <p>রেজিস্টার প্রস্তুতকারীর স্বাক্ষর: ........................................</p>
@@ -606,14 +518,8 @@
         </div>
     </div>
 
-    <!-- ===== JAVASCRIPT ENGINE ===== -->
+    <!-- JavaScript -->
     <script>
-        /* =====================================================
-           v6.11 — ডাটা লেয়ার, i18n, Dropbox Sync
-           PDF রিপোর্ট ফাংশন (printStockRegister, previewDraftRequisition,
-           printFormalRequisition, renderPrintLayout) অপরিবর্তিত
-           ===================================================== */
-
         const DROPBOX_APP_KEY = 'ixrcrvus9zuqtep';
         const DROPBOX_REDIRECT_URI = window.location.origin + window.location.pathname;
 
@@ -714,13 +620,10 @@
                 const key = el.getAttribute('data-i18n-placeholder');
                 if (key) el.placeholder = t(key);
             });
-            // টগল বাটনের লেবেল
-            const toggleLabels = ['lang-toggle-label', 'mobile-lang-label'];
-            toggleLabels.forEach(id => {
+            ['lang-toggle-label', 'mobile-lang-label'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.textContent = currentLang === 'bn' ? 'EN' : 'বাং';
             });
-            // form title (edit mode) পুনরায় সেট
             const formTitle = document.getElementById('form-title');
             if (formTitle && !document.getElementById('edit-item-id').value) {
                 formTitle.textContent = t('addNewItem');
@@ -735,7 +638,7 @@
             renderUI();
         }
 
-        /* ---------- ডাটা লোড (পুরোনো ফরম্যাটের সাথে সামঞ্জস্যপূর্ণ) ---------- */
+        /* ---------- 数据加载（兼容旧格式） ---------- */
         function recoverData() {
             let loadedInventory = localStorage.getItem('pro_stock_v6_data')
                 || localStorage.getItem('pro_stock_v5.9.3_data')
@@ -748,7 +651,6 @@
             let loadedTransactions = localStorage.getItem('pro_stock_v6_transactions');
 
             let inventory = loadedInventory ? JSON.parse(loadedInventory) : defaultStock;
-            // পুরোনো আইটেমে নতুন ফিল্ড ডিফল্ট মান
             inventory = inventory.map(item => ({
                 ...item,
                 unit: item.unit || 'টি',
@@ -774,7 +676,7 @@
 
         document.getElementById('live-date').innerText = new Date().toLocaleDateString('bn-BD', { year: 'numeric', month: 'long', day: 'numeric' });
 
-        /* ---------- ইউটিলিটি ---------- */
+        /* ---------- 工具函数 ---------- */
         function convertToBanglaNumber(num) {
             if (num === null || num === undefined) return '';
             const banglaDigits = { '0': '০', '1': '১', '2': '২', '3': '৩', '4': '৪', '5': '৫', '6': '৬', '7': '৭', '8': '৮', '9': '৯' };
@@ -784,16 +686,11 @@
         function escapeHtml(str) {
             if (str === null || str === undefined) return '';
             return String(str)
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;')
-                .replace(/'/g, '&#039;');
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
         }
 
-        function formatNum(n) {
-            return currentLang === 'bn' ? convertToBanglaNumber(n) : String(n);
-        }
+        function formatNum(n) { return currentLang === 'bn' ? convertToBanglaNumber(n) : String(n); }
 
         function saveData() {
             localStorage.setItem('pro_stock_v6_data', JSON.stringify(inventory));
@@ -807,17 +704,12 @@
         function addTransaction(type, itemId, qty, staff, note) {
             transactions.unshift({
                 id: 'TX-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
-                type,
-                itemId,
-                qty,
-                staff: staff || '',
-                note: note || '',
-                date: new Date().toLocaleDateString('bn-BD'),
-                timestamp: Date.now()
+                type, itemId, qty, staff: staff || '', note: note || '',
+                date: new Date().toLocaleDateString('bn-BD'), timestamp: Date.now()
             });
         }
 
-        /* ---------- রেন্ডার ---------- */
+        /* ---------- 渲染（v6.12：低库存置顶） ---------- */
         function renderUI() {
             applyLanguage();
             document.getElementById('sidebar-dept-name').innerText = settings.deptName || 'সাধারণ শাখা';
@@ -842,12 +734,21 @@
             tableBody.innerHTML = '';
             let hasAlert = false;
 
-            inventory.forEach((item) => {
+            // v6.12: 低库存条目排在最前面
+            const sortedInventory = [...inventory].sort((a, b) => {
+                const aCritical = a.alertLevel > 0 && a.current <= a.alertLevel;
+                const bCritical = b.alertLevel > 0 && b.current <= b.alertLevel;
+                if (aCritical && !bCritical) return -1;
+                if (!aCritical && bCritical) return 1;
+                return 0;
+            });
+
+            sortedInventory.forEach((item) => {
                 const isCritical = item.alertLevel > 0 && item.current <= item.alertLevel;
                 if (isCritical) hasAlert = true;
 
                 tableBody.innerHTML += `
-                    <tr class="hover:bg-slate-50 border-b border-slate-100">
+                    <tr class="hover:bg-slate-50 border-b border-slate-100 ${isCritical ? 'critical-row' : ''}">
                         <td data-label="${escapeHtml(t('itemCol'))}" class="py-3 px-4 font-semibold text-slate-800">${escapeHtml(item.name)}</td>
                         <td data-label="${escapeHtml(t('stockCol'))}" class="py-3 px-4 text-center font-bold ${isCritical ? 'text-rose-600' : 'text-slate-700'}">${formatNum(item.current)}${t('stockUnit')}</td>
                         <td data-label="${escapeHtml(t('reqCol'))}" class="py-3 px-4 text-center">
@@ -1003,8 +904,7 @@
         function renderDropdowns() {
             const inSelect = document.getElementById('in-item');
             const outSelect = document.getElementById('out-item');
-            inSelect.innerHTML = '';
-            outSelect.innerHTML = '';
+            inSelect.innerHTML = ''; outSelect.innerHTML = '';
             inventory.forEach(item => {
                 const label = `${escapeHtml(item.name)} (${t('stockCol')}: ${formatNum(item.current)})`;
                 inSelect.innerHTML += `<option value="${item.id}">${label}</option>`;
@@ -1023,17 +923,10 @@
             const reqDate = new Date().toLocaleDateString('bn-BD');
 
             pendingRequisitions.unshift({
-                id: reqId,
-                date: reqDate,
-                staffName: settings.staffName,
-                designation: settings.designation,
-                deptName: settings.deptName,
+                id: reqId, date: reqDate,
+                staffName: settings.staffName, designation: settings.designation, deptName: settings.deptName,
                 items: draftItems.map(i => ({
-                    itemId: i.id,
-                    name: i.name,
-                    current: i.current,
-                    reqQty: i.reqQty,
-                    timeline: i.timeline
+                    itemId: i.id, name: i.name, current: i.current, reqQty: i.reqQty, timeline: i.timeline
                 }))
             });
 
@@ -1043,9 +936,7 @@
 
             inventory.forEach(i => i.reqQty = 0);
             saveData();
-            alert(currentLang === 'en'
-                ? `Requisition (${reqId}) submitted.`
-                : `চাহিদাপত্রটি (${reqId}) জমা হয়েছে।`);
+            alert(currentLang === 'en' ? `Requisition (${reqId}) submitted.` : `চাহিদাপত্রটি (${reqId}) জমা হয়েছে।`);
         }
 
         function renderPendingList() {
@@ -1055,7 +946,6 @@
                 container.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">${t('pendingEmpty')}</div>`;
                 return;
             }
-
             pendingRequisitions.forEach(req => {
                 container.innerHTML += `
                     <div class="border border-amber-200 bg-amber-50/30 rounded-xl p-3 text-xs space-y-2">
@@ -1074,23 +964,15 @@
         }
 
         function revertToDraft(reqId) {
-            const msg = currentLang === 'en'
-                ? `Revert requisition ${reqId} back to draft?`
-                : `আইডি ${reqId} এর চাহিদাপত্রটি পুনরায় ড্রাফটে ফেরত নিতে চান?`;
+            const msg = currentLang === 'en' ? `Revert requisition ${reqId} back to draft?` : `আইডি ${reqId} এর চাহিদাপত্রটি পুনরায় ড্রাফটে ফেরত নিতে চান?`;
             if (confirm(msg)) {
                 const reqIndex = pendingRequisitions.findIndex(r => r.id === reqId);
                 if (reqIndex === -1) return;
-
                 const req = pendingRequisitions[reqIndex];
                 req.items.forEach(reqItem => {
-                    const invItem = inventory.find(i => i.id === reqItem.itemId)
-                        || inventory.find(i => i.name === reqItem.name);
-                    if (invItem) {
-                        invItem.reqQty = reqItem.reqQty;
-                        if (reqItem.timeline) invItem.timeline = reqItem.timeline;
-                    }
+                    const invItem = inventory.find(i => i.id === reqItem.itemId) || inventory.find(i => i.name === reqItem.name);
+                    if (invItem) { invItem.reqQty = reqItem.reqQty; if (reqItem.timeline) invItem.timeline = reqItem.timeline; }
                 });
-
                 pendingRequisitions.splice(reqIndex, 1);
                 saveData();
                 alert(currentLang === 'en' ? "Requisition reverted to draft." : "চাহিদাপত্রটি ড্রাফটে সফলভাবে ব্যাক করা হয়েছে।");
@@ -1104,7 +986,6 @@
                 container.innerHTML = `<div class="text-xs text-slate-400 italic text-center py-6">${t('historyEmpty')}</div>`;
                 return;
             }
-
             historyRequisitions.forEach(req => {
                 container.innerHTML += `
                     <div class="border border-emerald-200 bg-emerald-50/30 rounded-xl p-3 text-xs space-y-2">
@@ -1126,7 +1007,6 @@
                 (currentLang === 'en' ? 'Collection Entry' : 'মালামাল সংগ্রহ এন্ট্রি') + ` (${req.id})`;
             const body = document.getElementById('modal-items-body');
             body.innerHTML = '';
-
             req.items.forEach((item, idx) => {
                 body.innerHTML += `
                     <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex justify-between items-center">
@@ -1138,7 +1018,6 @@
                     </div>
                 `;
             });
-
             document.getElementById('collection-modal').classList.remove('hidden');
         }
 
@@ -1151,20 +1030,15 @@
             if (!activeModalReqId) return;
             const reqIndex = pendingRequisitions.findIndex(r => r.id === activeModalReqId);
             if (reqIndex === -1) return;
-
             const req = pendingRequisitions[reqIndex];
             req.items.forEach((item, idx) => {
                 const collected = parseInt(document.getElementById(`collect-input-${idx}`).value) || 0;
-                const invItem = inventory.find(i => i.id === item.itemId)
-                    || inventory.find(i => i.name === item.name);
+                const invItem = inventory.find(i => i.id === item.itemId) || inventory.find(i => i.name === item.name);
                 if (invItem) {
                     invItem.current += collected;
-                    if (collected > 0) {
-                        addTransaction('in', invItem.id, collected, settings.staffName, 'Collected ' + req.id);
-                    }
+                    if (collected > 0) addTransaction('in', invItem.id, collected, settings.staffName, 'Collected ' + req.id);
                 }
             });
-
             historyRequisitions.unshift(req);
             pendingRequisitions.splice(reqIndex, 1);
             closeCollectionModal();
@@ -1172,32 +1046,22 @@
             alert(currentLang === 'en' ? "Collection completed!" : "সংগ্রহ সম্পন্ন করা হয়েছে!");
         }
 
-        /* =====================================================
-           প্রিন্ট ফাংশন — v6.10 এর সাথে সম্পূর্ণ অপরিবর্তিত
-           ===================================================== */
-
+        /* ===== 打印函数（保持不变） ===== */
         function printStockRegister() {
             document.getElementById('reg-print-dept').innerText = settings.deptName || 'সাধারণ শাখা';
             const tbody = document.getElementById('register-rows');
             tbody.innerHTML = '';
-
-            const availableItems = inventory
-                .filter(item => item.current > 0)
+            const availableItems = inventory.filter(item => item.current > 0)
                 .sort((a, b) => a.name.localeCompare(b.name, 'bn', { sensitivity: 'accent' }));
-
             if (availableItems.length === 0) {
                 alert(currentLang === 'en' ? "No items currently in stock!" : "বর্তমানে কোনো আইটেমের স্টক উপলব্ধ নেই!");
                 return;
             }
-
-            const banglaNumerals = ['০১', '০২', '০৩', '০৪', '০৫', '০৬', '০৭', '০৮', '০৯', '১০', '১১', '১২', '১৩', '১৪', '১৫', '১৬', '১৭', '১৮', '১৯', '২০'];
-
+            const banglaNumerals = ['০১','০২','০৩','০৪','০৫','০৬','০৭','০৮','০৯','১০','১১','১২','১৩','১৪','১৫','১৬','১৭','১৮','১৯','২০'];
             availableItems.forEach((item, idx) => {
                 const sl = banglaNumerals[idx] || convertToBanglaNumber(idx + 1);
                 let emptyCells = '';
-                for (let i = 0; i < 10; i++) {
-                    emptyCells += `<td class="border border-black h-8"></td>`;
-                }
+                for (let i = 0; i < 10; i++) emptyCells += `<td class="border border-black h-8"></td>`;
                 tbody.innerHTML += `
                     <tr class="text-center h-8">
                         <td class="border border-black font-bold py-1 px-1">${sl}</td>
@@ -1208,7 +1072,6 @@
                     </tr>
                 `;
             });
-
             document.body.classList.remove('print-requisition-mode');
             document.body.classList.add('print-register-mode');
             window.print();
@@ -1221,7 +1084,6 @@
                 return;
             }
             renderPrintLayout(draftItems, new Date().toLocaleDateString('bn-BD'), settings.staffName, settings.designation, settings.deptName);
-
             document.body.classList.remove('print-register-mode');
             document.body.classList.add('print-requisition-mode');
             window.print();
@@ -1232,7 +1094,6 @@
             const req = list.find(r => r.id === reqId);
             if (!req) return;
             renderPrintLayout(req.items, req.date, req.staffName, req.designation, req.deptName);
-
             document.body.classList.remove('print-register-mode');
             document.body.classList.add('print-requisition-mode');
             window.print();
@@ -1249,13 +1110,11 @@
             document.getElementById('print-desig-2').innerText = desig;
 
             let rowsHtml = '';
-            const banglaNumerals = ['০১', '০২', '০৩', '০৪', '০৫', '০৬', '০৭', '০৮', '০৯', '১০', '১১', '১২'];
+            const banglaNumerals = ['০১','০২','০৩','০৪','০৫','০৬','০৭','০৮','০৯','১০','১১','১২'];
             const maxRows = Math.max(8, Math.min(items.length, 12));
-
             for (let i = 0; i < maxRows; i++) {
                 const item = items[i] || null;
                 const sl = banglaNumerals[i] || convertToBanglaNumber(i + 1);
-
                 rowsHtml += `
                     <tr class="text-center h-5 bg-white">
                         <td class="border border-black p-0.5 font-bold">${sl}.</td>
@@ -1267,37 +1126,30 @@
                     </tr>
                 `;
             }
-
             document.getElementById('print-rows-1').innerHTML = rowsHtml;
             document.getElementById('print-rows-2').innerHTML = rowsHtml;
         }
 
-        /* ---------- ডাটা ম্যানেজমেন্ট ---------- */
-
+        /* ---------- 数据管理 ---------- */
         function clearData() {
             const msg = currentLang === 'en' ? "Reset all data?" : "সমস্ত ডাটা রিসেট করতে চান?";
             if (confirm(msg)) {
-                // শুধু এই অ্যাপের কী-গুলো সরান (অন্য ডাটা রক্ষা করুন)
-                ['pro_stock_v6_data', 'pro_stock_v6_settings', 'pro_stock_v6_pending',
-                 'pro_stock_v6_history', 'pro_stock_v6_transactions', 'pro_stock_v6_lang',
-                 'pro_stock_v5.9.3_data', 'pro_stock_v5.9.3_settings',
-                 'pro_stock_data', 'pro_stock_settings'].forEach(k => localStorage.removeItem(k));
+                ['pro_stock_v6_data','pro_stock_v6_settings','pro_stock_v6_pending',
+                 'pro_stock_v6_history','pro_stock_v6_transactions','pro_stock_v6_lang',
+                 'pro_stock_v5.9.3_data','pro_stock_v5.9.3_settings',
+                 'pro_stock_data','pro_stock_settings'].forEach(k => localStorage.removeItem(k));
                 location.reload();
             }
         }
 
         function exportData() {
             const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({
-                data: inventory,
-                settings: settings,
-                pending: pendingRequisitions,
-                history: historyRequisitions,
-                transactions: transactions,
-                version: '6.11'
+                data: inventory, settings: settings, pending: pendingRequisitions,
+                history: historyRequisitions, transactions: transactions, version: '6.12'
             }));
             const downloadAnchor = document.createElement('a');
             downloadAnchor.setAttribute('href', dataStr);
-            downloadAnchor.setAttribute('download', `pro_stock_v6.11_backup.json`);
+            downloadAnchor.setAttribute('download', `pro_stock_v6.12_backup.json`);
             document.body.appendChild(downloadAnchor);
             downloadAnchor.click();
             downloadAnchor.remove();
@@ -1308,14 +1160,10 @@
             fileReader.onload = function(e) {
                 try {
                     const parsed = JSON.parse(e.target.result);
-                    // পুরোনো ফরম্যাট: { data, settings, pending, history }
-                    // নতুন ফরম্যাট: { data/inventory, settings, pending, history, transactions }
                     const inv = parsed.data || parsed.inventory;
                     if (inv) {
                         const migrated = inv.map(item => ({
-                            ...item,
-                            unit: item.unit || 'টি',
-                            category: item.category || 'সাধারণ'
+                            ...item, unit: item.unit || 'টি', category: item.category || 'সাধারণ'
                         }));
                         localStorage.setItem('pro_stock_v6_data', JSON.stringify(migrated));
                     }
@@ -1332,8 +1180,7 @@
             fileReader.readAsText(event.target.files[0]);
         }
 
-        /* ---------- Dropbox Sync (PKCE) ---------- */
-
+        /* ---------- Dropbox Sync（v6.12 修复 PKCE verifier 传递） ---------- */
         function updateDropboxStatusUI() {
             const token = localStorage.getItem('dropbox_access_token');
             const statusEl = document.getElementById('dbx-status');
@@ -1358,17 +1205,12 @@
             try {
                 const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
                 await dbxAuth.generatePKCECodes();
-                // verifier সংরক্ষণ (কলব্যাকে প্রয়োজন)
-                localStorage.setItem('dropbox_pkce_verifier', dbxAuth.getCodeVerifier());
+                // 关键：保存 verifier 供回调时使用
+                const verifier = dbxAuth.getCodeVerifier();
+                localStorage.setItem('dropbox_pkce_verifier', verifier);
 
                 const authUrl = await dbxAuth.getAuthenticationUrl(
-                    DROPBOX_REDIRECT_URI,
-                    null,
-                    'code',
-                    'offline',
-                    null,
-                    'none',
-                    false
+                    DROPBOX_REDIRECT_URI, null, 'code', 'offline', null, 'none', true
                 );
                 window.location.href = authUrl;
             } catch (err) {
@@ -1385,33 +1227,38 @@
             const verifier = localStorage.getItem('dropbox_pkce_verifier');
             if (!verifier) {
                 alert('PKCE verifier পাওয়া যায়নি। আবার সংযোগ করুন।');
+                window.history.replaceState({}, document.title, window.location.pathname);
                 return;
             }
+
             try {
                 const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
+                // 关键修复：显式设置 verifier 到 SDK 实例
                 dbxAuth.setCodeVerifier(verifier);
+
                 const tokenResult = await dbxAuth.getAccessTokenFromCode(DROPBOX_REDIRECT_URI, code);
                 localStorage.setItem('dropbox_access_token', tokenResult.result.access_token);
                 if (tokenResult.result.refresh_token) {
                     localStorage.setItem('dropbox_refresh_token', tokenResult.result.refresh_token);
                 }
-                // URL পরিষ্কার করুন
+                localStorage.removeItem('dropbox_pkce_verifier');
                 window.history.replaceState({}, document.title, window.location.pathname);
                 updateDropboxStatusUI();
                 alert(currentLang === 'en' ? 'Dropbox connected!' : 'Dropbox সংযোগ সম্পন্ন!');
             } catch (err) {
-                console.error(err);
-                alert('ড্রপবক্স অনুমোদন ব্যর্থ: ' + err.message);
+                console.error('Dropbox callback error:', err);
+                // 清理无效 verifier，避免重复失败
+                localStorage.removeItem('dropbox_pkce_verifier');
+                window.history.replaceState({}, document.title, window.location.pathname);
+                alert('ড্রপবক্স অনুমোদন ব্যর্থ: ' + (err.message || err.error_description || 'অজানা ত্রুটি'));
             }
         }
 
         async function getDropboxAccessToken() {
             let token = localStorage.getItem('dropbox_access_token');
             if (token) return token;
-
             const refresh = localStorage.getItem('dropbox_refresh_token');
             if (!refresh) return null;
-
             try {
                 const dbxAuth = new Dropbox.DropboxAuth({ clientId: DROPBOX_APP_KEY });
                 const res = await dbxAuth.refreshAccessToken(refresh);
@@ -1426,29 +1273,17 @@
 
         async function dropboxSyncUpload() {
             const token = await getDropboxAccessToken();
-            if (!token) {
-                alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।');
-                return;
-            }
+            if (!token) { alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।'); return; }
             try {
                 const dbx = new Dropbox.Dropbox({ accessToken: token });
                 const data = JSON.stringify({
-                    data: inventory,
-                    settings: settings,
-                    pending: pendingRequisitions,
-                    history: historyRequisitions,
-                    transactions: transactions,
-                    version: '6.11'
+                    data: inventory, settings: settings, pending: pendingRequisitions,
+                    history: historyRequisitions, transactions: transactions, version: '6.12'
                 });
-                await dbx.filesUpload({
-                    path: '/pro-stock-backup.json',
-                    contents: data,
-                    mode: { '.tag': 'overwrite' }
-                });
+                await dbx.filesUpload({ path: '/pro-stock-backup.json', contents: data, mode: { '.tag': 'overwrite' } });
                 alert(currentLang === 'en' ? 'Synced to Dropbox!' : 'Dropbox এ সিঙ্ক সম্পন্ন!');
             } catch (err) {
                 console.error(err);
-                // টোকেন মেয়াদোত্তীর্ণ হলে রিফ্রেশ চেষ্টা
                 if (err.status === 401) {
                     localStorage.removeItem('dropbox_access_token');
                     alert('টোকেন মেয়াদোত্তীর্ণ। আবার সংযোগ করুন।');
@@ -1460,10 +1295,7 @@
 
         async function dropboxSyncDownload() {
             const token = await getDropboxAccessToken();
-            if (!token) {
-                alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।');
-                return;
-            }
+            if (!token) { alert(currentLang === 'en' ? 'Please connect Dropbox first.' : 'প্রথমে Dropbox সংযোগ করুন।'); return; }
             try {
                 const dbx = new Dropbox.Dropbox({ accessToken: token });
                 const response = await dbx.filesDownload({ path: '/pro-stock-backup.json' });
@@ -1479,31 +1311,19 @@
                 location.reload();
             } catch (err) {
                 console.error(err);
-                if (err.status === 409) {
-                    alert('Dropbox-এ কোনো ব্যাকআপ ফাইল পাওয়া যায়নি। আগে আপলোড করুন।');
-                } else if (err.status === 401) {
-                    localStorage.removeItem('dropbox_access_token');
-                    alert('টোকেন মেয়াদোত্তীর্ণ। আবার সংযোগ করুন।');
-                } else {
-                    alert('ডাউনলোড ব্যর্থ: ' + err.message);
-                }
+                if (err.status === 409) alert('Dropbox-এ কোনো ব্যাকআপ ফাইল পাওয়া যায়নি। আগে আপলোড করুন।');
+                else if (err.status === 401) { localStorage.removeItem('dropbox_access_token'); alert('টোকেন মেয়াদোত্তীর্ণ। আবার সংযোগ করুন।'); }
+                else alert('ডাউনলোড ব্যর্থ: ' + err.message);
             }
         }
 
-        /* ---------- মোবাইল মেনু ---------- */
         function toggleMobileMenu() {
-            const panel = document.getElementById('mobile-menu-panel');
-            panel.classList.toggle('hidden');
+            document.getElementById('mobile-menu-panel').classList.toggle('hidden');
         }
 
-        /* ---------- অনলোড ---------- */
         window.onload = function() {
-            // Dropbox কলব্যাক হ্যান্ডেল (যদি URL-এ code থাকে)
-            dropboxHandleCallback().then(() => {
-                renderUI();
-            });
+            dropboxHandleCallback().then(() => { renderUI(); });
             renderUI();
-            // প্রিন্ট শেষে class পরিষ্কার
             window.onafterprint = function() {
                 document.body.classList.remove('print-requisition-mode', 'print-register-mode');
             };
